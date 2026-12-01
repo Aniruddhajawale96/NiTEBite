@@ -52,7 +52,7 @@ class Order(Base):
 
     # Relationships
     user: Mapped["User"] = relationship("User", foreign_keys=[user_id], back_populates="orders")
-    delivery_agent: Mapped["User | None"] = relationship("User", foreign_keys=[assigned_agent_id])
+    delivery_agent: Mapped["User | None"] = relationship("User", foreign_keys=[assigned_agent_id], back_populates="delivery_assignments")
     delivery_address: Mapped["Address"] = relationship("Address", foreign_keys=[delivery_address_id])
     coupon: Mapped["Coupon | None"] = relationship("Coupon", foreign_keys=[coupon_id])
     items: Mapped[list["OrderItem"]] = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")

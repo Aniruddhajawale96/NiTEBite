@@ -189,10 +189,6 @@ class AuthService:
     @staticmethod
     async def add_address(db: AsyncSession, user_id: str, body: AddressCreate) -> Address:
         if body.is_default:
-            # Unset existing default
-            await db.execute(
-                select(Address).where(Address.user_id == user_id, Address.is_default == True)
-            )
             existing = (await db.execute(
                 select(Address).where(Address.user_id == user_id, Address.is_default == True)
             )).scalars().all()

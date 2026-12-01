@@ -55,7 +55,6 @@ class OrderListResponse(BaseModel):
     order_number: str
     status: OrderStatus
     total_amount: float
-    item_count: int
     placed_at: datetime
 
     model_config = {"from_attributes": True}

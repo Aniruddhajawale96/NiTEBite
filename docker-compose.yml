@@ -1,0 +1,83 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: nitebite_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./apps/backend:/app
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - nitebite_network
+
+  db:
+    image: postgres:16-alpine
+    container_name: nitebite_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - nitebite_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: nitebite_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - nitebite_network
+
+  celery_worker:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: nitebite_celery
+    command: celery -A app.worker.celery_app worker --loglevel=info
+    volumes:
+      - ./apps/backend:/app
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - db
+    restart: unless-stopped
+    networks:
+      - nitebite_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  nitebite_network:
+    driver: bridge

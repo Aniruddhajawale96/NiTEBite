@@ -60,6 +60,7 @@ class Order(Base):
     delivery_address: Mapped["Address"] = relationship("Address", foreign_keys=[delivery_address_id])
     coupon: Mapped["Coupon | None"] = relationship("Coupon", foreign_keys=[coupon_id])
     items: Mapped[list["OrderItem"]] = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
+    rating: Mapped["OrderRating | None"] = relationship("OrderRating", back_populates="order", uselist=False, cascade="all, delete-orphan")
 
 
 class OrderItem(Base):

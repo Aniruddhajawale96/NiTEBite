@@ -4,6 +4,7 @@ from app.models.menu import Category, MenuItem
 from app.models.cart import CartItem
 from app.models.order import Order, OrderItem, OrderStatus, PaymentStatus
 from app.models.coupon import Coupon, DiscountType
+from app.models.rating import OrderRating
 
 __all__ = [
     "User", "UserRole",
@@ -12,4 +13,5 @@ __all__ = [
     "CartItem",
     "Order", "OrderItem", "OrderStatus", "PaymentStatus",
     "Coupon", "DiscountType",
+    "OrderRating",
 ]

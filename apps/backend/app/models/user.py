@@ -32,3 +32,4 @@ class User(Base):
     orders: Mapped[list["Order"]] = relationship("Order", foreign_keys="Order.user_id", back_populates="user", cascade="all, delete-orphan")
     delivery_assignments: Mapped[list["Order"]] = relationship("Order", foreign_keys="Order.assigned_agent_id", back_populates="delivery_agent")
     cart_items: Mapped[list["CartItem"]] = relationship("CartItem", back_populates="user", cascade="all, delete-orphan")
+    ratings: Mapped[list["OrderRating"]] = relationship("OrderRating", back_populates="user", cascade="all, delete-orphan")

@@ -21,7 +21,7 @@
 |---|---------|--------|-------|--------|---------|-----------|-------|
 | B-01 | Environment: Docker stack boots, /health responds | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | All 4 containers running |
 | B-02 | Auth: send OTP via Fast2SMS, verify OTP, return JWT | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | SMS mock in dev; dev peek endpoint added |
-| B-03 | Profile: get/update profile, add/edit/delete addresses | ⬜ Todo | — | feat/profile | — | — | Depends on B-02 |
+| B-03 | Profile: get/update profile, add/edit/delete addresses | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-02 |
 | B-04 | Menu (public): list categories + items, filters | ⬜ Todo | — | feat/menu | — | — | — |
 | B-05 | Admin Menu: CRUD categories, items, toggle availability | ⬜ Todo | — | feat/admin-menu | — | — | Depends on B-02 (admin JWT) |
 | B-06 | Cart: add/update/remove items, clear cart | ⬜ Todo | — | feat/cart | — | — | Depends on B-02, B-04 |

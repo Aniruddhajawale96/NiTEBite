@@ -1,0 +1,55 @@
+/* ─── 404 PAGE ───────────────────────────────────────────────────── */
+
+.not-found {
+  background: var(--cream);
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(64px, 8vw, 112px) 32px;
+}
+.not-found__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  max-width: 600px;
+}
+.not-found__code {
+  margin: 0;
+  font: 400 clamp(120px, 20vw, 240px) / 0.9 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--red);
+  line-height: 1;
+}
+.not-found__title {
+  margin: 0;
+  font: 400 clamp(28px, 4vw, 52px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.not-found__body {
+  margin: 0;
+  font: 300 clamp(16px, 1.4vw, 20px) / 1.55 'Oswald', sans-serif;
+  color: var(--muted);
+  max-width: 440px;
+}
+.not-found__btns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  width: 100%;
+}
+.not-found__btns .nb-action {
+  min-width: 220px;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .not-found { padding-left: 20px; padding-right: 20px; }
+  .not-found__btns .nb-action { min-width: 180px; }
+}

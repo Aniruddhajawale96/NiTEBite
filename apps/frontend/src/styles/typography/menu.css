@@ -1,0 +1,33 @@
+/* Text Styles / Menu */
+.nb-menu-display {
+  font-family: var(--nb-font-display);
+  font-weight: 400;
+  font-style: normal;
+  font-size: 56px;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--nb-color-menu-display);
+  text-align: center;
+}
+
+.nb-menu-price {
+  font-family: var(--nb-font-body);
+  font-weight: 700;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--nb-color-menu-red);
+  text-align: center;
+}
+
+.nb-menu-pill {
+  font-family: var(--nb-font-body);
+  font-weight: 600;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--nb-color-menu-red);
+  text-align: center;
+}

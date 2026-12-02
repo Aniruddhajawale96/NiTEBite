@@ -1,0 +1,4 @@
+# These files are Framer design-tool components.
+# They depend on the "framer" npm package which is NOT installed
+# in this Vite project — they are design references only.
+# Do NOT import anything from this directory in the app source.

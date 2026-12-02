@@ -7,7 +7,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 from app.core.config import settings
-from app.core.database import engine, Base
+from app.core.database import engine
 
 # Route imports
 from app.api.v1 import auth, menu, cart, orders, profile, qr
@@ -20,9 +20,8 @@ from app.websocket.handlers import router as ws_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: create all tables (use Alembic in production)
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    # Tables are managed by Alembic migrations — NOT create_all.
+    # Run: docker exec nitebite_api alembic upgrade head
     yield
     # Shutdown
     await engine.dispose()

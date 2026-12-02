@@ -14,10 +14,9 @@ from app.core.config import settings
 
 config = context.config
 
-# Override sqlalchemy.url with our env-based DATABASE_URL
-# Convert asyncpg URL to sync for Alembic autogenerate (use psycopg2 syntax)
-sync_url = settings.DATABASE_URL.replace("postgresql+asyncpg", "postgresql+psycopg2")
-config.set_main_option("sqlalchemy.url", sync_url)
+# Use the async URL directly — run_async_migrations uses an async engine
+# (asyncpg). psycopg2 is only needed if you run offline/sync operations.
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

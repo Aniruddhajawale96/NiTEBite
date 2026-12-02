@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
 from app.core.database import get_db
-from app.schemas.menu import CategoryWithItemsResponse, MenuItemResponse
+from app.schemas.menu import CategoryWithItemsResponse, CategoryResponse, MenuItemResponse
 from app.services.menu_service import MenuService
 
 router = APIRouter()
@@ -15,7 +15,7 @@ async def get_full_menu(db: AsyncSession = Depends(get_db)):
     return await MenuService.get_full_menu(db)
 
 
-@router.get("/categories", response_model=list[CategoryWithItemsResponse])
+@router.get("/categories", response_model=list[CategoryResponse])
 async def get_categories(db: AsyncSession = Depends(get_db)):
     """Return all active categories (without items)."""
     return await MenuService.get_categories(db)

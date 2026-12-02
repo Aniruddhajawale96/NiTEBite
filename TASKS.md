@@ -28,7 +28,7 @@
 | B-07 | Orders: place, view, cancel, admin status updates | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-06 |
 | B-08 | Coupons: create, apply, validate, expire | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-07; per-user limit bug fixed |
 | B-09 | QR: generate QR per user, validate QR token → JWT | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-02 |
-| B-10 | WebSocket: real-time order tracking + admin live feed | ⬜ Todo | — | feat/websocket | — | — | Depends on B-07 |
+| B-10 | WebSocket: real-time order tracking + admin live feed | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-07 |
 | B-11 | Analytics: dashboard summary, revenue, popular items | ⬜ Todo | — | feat/analytics | — | — | Depends on B-07 |
 
 ---

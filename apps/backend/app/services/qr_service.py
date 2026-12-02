@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.security import create_qr_token, decode_token, create_access_token, create_refresh_token
+from app.core.security import create_qr_token, decode_token
 from app.models.user import User
 from app.schemas.auth import TokenResponse
 
@@ -65,7 +65,6 @@ class QRService:
         if user.qr_token != token:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="QR token has been invalidated")
 
-        return TokenResponse(
-            access_token=create_access_token(user.id),
-            refresh_token=create_refresh_token(user.id),
-        )
+        # Issue tokens and register refresh token in Redis (same as OTP flow)
+        from app.services.auth_service import AuthService
+        return await AuthService.issue_tokens(user.id)

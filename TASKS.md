@@ -86,6 +86,7 @@
 | BUG-06 | `delivery_agent` relationship missing `back_populates` | MEDIUM | ✅ Fixed | Kiro | 18852ed | SAWarning at startup |
 | BUG-07 | Duplicate DB query in `auth_service.add_address` | LOW | ✅ Fixed | Kiro | 18852ed | First result discarded |
 | BUG-08 | Unused `HttpUrl` import in `schemas/menu.py` | LOW | ✅ Fixed | Kiro | 18852ed | Linter noise |
+| BUG-09 | QR-login refresh token never stored in Redis → "Refresh token revoked" | HIGH | ✅ Fixed | Kiro | pending | Shared `issue_tokens` helper |
 
 ---
 

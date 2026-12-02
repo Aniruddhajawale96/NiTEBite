@@ -29,6 +29,30 @@ def _redis() -> aioredis.Redis:
 
 class AuthService:
 
+    # ─── Token issuing (shared) ───────────────────────────────────────────────
+
+    @staticmethod
+    async def issue_tokens(user_id: str) -> TokenResponse:
+        """
+        Create an access + refresh token pair and register the refresh
+        token in Redis. EVERY flow that issues tokens (OTP verify,
+        QR validate, token refresh) must go through here — otherwise
+        the refresh token is not accepted by /auth/refresh.
+        """
+        access_token = create_access_token(user_id)
+        refresh_token = create_refresh_token(user_id)
+
+        async with _redis() as r:
+            await r.setex(
+                f"{REFRESH_PREFIX}{user_id}",
+                settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
+                refresh_token,
+            )
+
+        return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+
+    # ─── OTP ──────────────────────────────────────────────────────────────────
+
     # ─── OTP ──────────────────────────────────────────────────────────────────
 
     @staticmethod
@@ -71,18 +95,7 @@ class AuthService:
             db.add(user)
             await db.flush()
 
-        access_token = create_access_token(user.id)
-        refresh_token = create_refresh_token(user.id)
-
-        # Store refresh token in Redis
-        async with _redis() as r:
-            await r.setex(
-                f"{REFRESH_PREFIX}{user.id}",
-                settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
-                refresh_token,
-            )
-
-        return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+        return await AuthService.issue_tokens(user.id)
 
     @staticmethod
     async def refresh_tokens(db: AsyncSession, refresh_token: str) -> TokenResponse:
@@ -104,17 +117,7 @@ class AuthService:
         if not user or not user.is_active:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
 
-        new_access = create_access_token(user.id)
-        new_refresh = create_refresh_token(user.id)
-
-        async with _redis() as r:
-            await r.setex(
-                f"{REFRESH_PREFIX}{user.id}",
-                settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
-                new_refresh,
-            )
-
-        return TokenResponse(access_token=new_access, refresh_token=new_refresh)
+        return await AuthService.issue_tokens(user.id)
 
     # ─── Profile ──────────────────────────────────────────────────────────────
 

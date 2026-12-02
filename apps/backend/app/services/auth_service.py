@@ -34,12 +34,14 @@ class AuthService:
     @staticmethod
     async def send_otp(db: AsyncSession, phone: str) -> None:
         otp = generate_otp()
+        # Store OTP in Redis FIRST (always — so dev peek endpoint can retrieve it)
         async with _redis() as r:
             key = f"{OTP_PREFIX}{phone}"
             await r.setex(key, settings.OTP_EXPIRE_MINUTES * 60, otp)
 
         sent = await SMSService.send_otp(phone, otp)
-        if not sent:
+        if not sent and settings.APP_ENV != "development":
+            # In dev, SMS failure is expected (mock key) — don't block the flow
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="Failed to send OTP. Try again.",

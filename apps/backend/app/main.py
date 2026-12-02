@@ -73,3 +73,9 @@ app.include_router(ws_router, prefix="/ws", tags=["WebSocket"])
 @app.get("/health", tags=["Health"])
 async def health_check():
     return {"status": "ok", "app": settings.APP_NAME, "version": settings.APP_VERSION}
+
+
+# ─── Dev-only routes (never in production) ────────────────────────────────────
+if settings.APP_ENV == "development":
+    from app.api.v1 import dev
+    app.include_router(dev.router, prefix="/api/v1/dev", tags=["Dev Only 🛑"])

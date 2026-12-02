@@ -25,7 +25,7 @@
 | B-04 | Menu (public): list categories + items, filters | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | — |
 | B-05 | Admin Menu: CRUD categories, items, toggle availability | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-02 (admin JWT) |
 | B-06 | Cart: add/update/remove items, clear cart | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-02, B-04 |
-| B-07 | Orders: place, view, cancel, admin status updates | ⬜ Todo | — | feat/orders | — | — | Depends on B-06 |
+| B-07 | Orders: place, view, cancel, admin status updates | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-06 |
 | B-08 | Coupons: create, apply, validate, expire | ⬜ Todo | — | feat/coupons | — | — | Depends on B-07 |
 | B-09 | QR: generate QR per user, validate QR token → JWT | ⬜ Todo | — | feat/qr | — | — | Depends on B-02 |
 | B-10 | WebSocket: real-time order tracking + admin live feed | ⬜ Todo | — | feat/websocket | — | — | Depends on B-07 |

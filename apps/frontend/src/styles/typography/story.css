@@ -1,0 +1,33 @@
+/* Text Styles / Story */
+.nb-story-hero {
+  font-family: var(--nb-font-display);
+  font-weight: 400;
+  font-style: normal;
+  font-size: 76px;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--nb-color-ink);
+  text-align: center;
+}
+
+.nb-story-kicker {
+  font-family: var(--nb-font-body);
+  font-weight: 600;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--nb-color-mustard);
+  text-align: center;
+}
+
+.nb-story-body {
+  font-family: var(--nb-font-body);
+  font-weight: 300;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--nb-color-story-body);
+  text-align: center;
+}

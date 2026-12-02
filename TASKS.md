@@ -23,7 +23,7 @@
 | B-02 | Auth: send OTP via Fast2SMS, verify OTP, return JWT | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | SMS mock in dev; dev peek endpoint added |
 | B-03 | Profile: get/update profile, add/edit/delete addresses | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-02 |
 | B-04 | Menu (public): list categories + items, filters | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | — |
-| B-05 | Admin Menu: CRUD categories, items, toggle availability | ⬜ Todo | — | feat/admin-menu | — | — | Depends on B-02 (admin JWT) |
+| B-05 | Admin Menu: CRUD categories, items, toggle availability | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | Depends on B-02 (admin JWT) |
 | B-06 | Cart: add/update/remove items, clear cart | ⬜ Todo | — | feat/cart | — | — | Depends on B-02, B-04 |
 | B-07 | Orders: place, view, cancel, admin status updates | ⬜ Todo | — | feat/orders | — | — | Depends on B-06 |
 | B-08 | Coupons: create, apply, validate, expire | ⬜ Todo | — | feat/coupons | — | — | Depends on B-07 |

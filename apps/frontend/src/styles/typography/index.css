@@ -1,0 +1,24 @@
+/* Nitebite Typography System
+   Import this file once in src/main.jsx.
+   See README.md for class reference. */
+
+@import url('https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Oswald:wght@300;400;500;600;700&display=swap');
+@import './menu.css';
+@import './story.css';
+@import './nitebite.css';
+
+:root {
+  --nb-font-display: 'Bowlby One SC', sans-serif;
+  --nb-font-body:    'Oswald', sans-serif;
+
+  --nb-color-ink:        #000000;
+  --nb-color-white:      #ffffff;
+  --nb-color-red:        #da0711;
+  --nb-color-text-muted: #666666;
+  --nb-color-mustard:    #ffca3a;
+
+  /* Explicit values from the Menu and Story screenshots */
+  --nb-color-menu-display: #21120d;
+  --nb-color-menu-red:     #e50914;
+  --nb-color-story-body:   #25110b;
+}

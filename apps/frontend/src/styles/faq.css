@@ -1,0 +1,93 @@
+/* ─── FAQ PAGE ───────────────────────────────────────────────────── */
+
+.faq-page {
+  background: var(--cream);
+  padding: clamp(64px, 8vw, 112px) 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.faq-page__kicker {
+  display: block;
+  text-align: center;
+  font: 700 15px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--mustard);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.faq-page__title {
+  margin: 0 0 16px;
+  text-align: center;
+  font: 400 clamp(36px, 5vw, 72px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.faq-page__subtitle {
+  text-align: center;
+  font: 300 clamp(16px, 1.4vw, 20px) / 1.5 'Oswald', sans-serif;
+  color: var(--muted);
+  margin: 0 auto 56px;
+  max-width: 540px;
+}
+.faq-page__list {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ─── CTA Banner ─────────────────────────────────────────────────── */
+.faq-cta {
+  background: var(--red);
+  border-radius: 20px;
+  padding: clamp(40px, 6vw, 80px) clamp(32px, 5vw, 80px);
+  margin-top: clamp(48px, 6vw, 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.faq-cta__kicker {
+  font: 700 13px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--cream);
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.faq-cta__heading {
+  margin: 0;
+  font: 400 clamp(32px, 4vw, 56px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  text-transform: uppercase;
+}
+.faq-cta__body {
+  margin: 0;
+  font: 300 clamp(15px, 1.2vw, 18px) / 1.5 'Oswald', sans-serif;
+  color: var(--cream);
+  max-width: 480px;
+  opacity: 0.9;
+}
+.faq-cta .nb-action--cream-outline {
+  border-color: var(--cream);
+  color: var(--cream);
+  background: transparent;
+}
+.faq-cta .nb-action--cream-outline:hover {
+  background: var(--cream);
+  color: var(--red);
+}
+.faq-cta .nb-action--cream-outline .nb-action__arrow {
+  color: var(--cream);
+}
+.faq-cta .nb-action--cream-outline:hover .nb-action__arrow {
+  color: var(--red);
+}
+
+@media (max-width: 760px) {
+  .faq-page { padding-left: 20px; padding-right: 20px; }
+  .faq-cta { padding: 36px 24px; }
+}

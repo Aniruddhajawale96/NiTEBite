@@ -1,0 +1,301 @@
+/* ─── EVENTS PAGE ────────────────────────────────────────────────── */
+
+.events-page {
+  background: var(--cream);
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+/* ─── Hero ───────────────────────────────────────────────────────── */
+.events-hero {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(64px, 8vw, 112px) 32px 48px;
+  text-align: center;
+}
+.events-hero__kicker {
+  display: block;
+  font: 700 15px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--mustard);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.events-hero__title {
+  margin: 0 0 20px;
+  font: 400 clamp(36px, 5.5vw, 80px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.events-hero__subtitle {
+  margin: 0 auto;
+  max-width: 580px;
+  font: 300 clamp(16px, 1.4vw, 20px) / 1.5 'Oswald', sans-serif;
+  color: var(--muted);
+}
+
+/* ─── Event Type Cards ───────────────────────────────────────────── */
+.events-types {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 32px 48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.events-type-card {
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.events-type-card__photo {
+  height: 220px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.events-type-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.events-type-card:hover .events-type-card__photo img { transform: scale(1.04); }
+.events-type-card__body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.events-type-card__label {
+  margin: 0;
+  font: 400 clamp(18px, 1.8vw, 24px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.events-type-card__guests {
+  font: 700 13px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  text-transform: uppercase;
+}
+.events-type-card__desc {
+  margin: 0;
+  font: 400 15px / 1.5 'Oswald', sans-serif;
+  color: var(--muted);
+}
+
+/* ─── Packs Section ─────────────────────────────────────────────── */
+.events-packs {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(48px, 6vw, 80px) 32px;
+  border-top: 1px solid rgba(0,0,0,.08);
+}
+.events-packs__kicker {
+  display: block;
+  font: 700 13px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.events-packs__heading {
+  margin: 0 0 36px;
+  font: 400 clamp(28px, 3.5vw, 52px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.events-packs__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.events-pack-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+.events-pack-card--highlight {
+  background: var(--red);
+  color: var(--cream);
+}
+.events-pack-card__badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--mustard);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: 700 12px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+.events-pack-card__name {
+  margin: 0;
+  font: 400 clamp(20px, 2vw, 28px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.events-pack-card__price {
+  font: 700 clamp(28px, 3vw, 44px) / 1 'Oswald', sans-serif;
+  color: inherit;
+}
+.events-pack-card--highlight .events-pack-card__price { color: var(--cream); }
+.events-pack-card__price sub {
+  font-size: 0.55em;
+  vertical-align: baseline;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.events-pack-card__guests {
+  font: 700 13px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.events-pack-card__perks {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.events-pack-card__perks li {
+  font: 400 15px / 1.4 'Oswald', sans-serif;
+  opacity: 0.9;
+}
+.events-packs__note {
+  font: 400 13px / 1.5 'Oswald', sans-serif;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ─── Enquiry Form ───────────────────────────────────────────────── */
+.events-form-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(48px, 6vw, 80px) 32px;
+  border-top: 1px solid rgba(0,0,0,.08);
+}
+.events-form-section__heading {
+  margin: 0 0 36px;
+  font: 400 clamp(28px, 3.5vw, 52px) / 1 'Bowlby One SC', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.events-form {
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.events-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.events-form__group--full {
+  grid-column: 1 / -1;
+}
+.events-form label {
+  font: 600 13px / 1 'Oswald', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.events-form input,
+.events-form select,
+.events-form textarea {
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--card);
+  font: 400 16px / 1 'Oswald', sans-serif;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .18s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.events-form input:focus,
+.events-form select:focus,
+.events-form textarea:focus {
+  border-color: var(--red);
+}
+.events-form textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.5;
+}
+.events-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 44px;
+}
+.events-form__submit {
+  grid-column: 1 / -1;
+}
+
+/* ─── Photo Grid ────────────────────────────────────────────────── */
+.events-photo-grid {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 32px clamp(48px, 6vw, 80px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.events-photo-grid__item {
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--card);
+}
+.events-photo-grid__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+.events-photo-grid__item:hover img { transform: scale(1.03); }
+
+/* ─── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .events-packs__grid { grid-template-columns: 1fr; gap: 12px; max-width: 480px; }
+}
+@media (max-width: 760px) {
+  .events-hero { padding-left: 20px; padding-right: 20px; }
+  .events-types { grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; }
+  .events-packs { padding-left: 20px; padding-right: 20px; }
+  .events-packs__grid { max-width: 100%; }
+  .events-form-section { padding-left: 20px; padding-right: 20px; }
+  .events-form { grid-template-columns: 1fr; }
+  .events-form__group--full { grid-column: auto; }
+  .events-photo-grid { padding-left: 20px; padding-right: 20px; gap: 10px; }
+  .events-photo-grid__item { border-radius: 12px; }
+  .events-type-card__photo { height: 180px; }
+}
+@media (max-width: 480px) {
+  .events-photo-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .events-type-card__photo img,
+  .events-photo-grid__item img { transition: none; }
+}

@@ -74,6 +74,18 @@
 
 ---
 
+## 🗄 Database
+
+| # | Task | Status | Owner | Branch | Started | Completed | Notes |
+|---|------|--------|-------|--------|---------|-----------|-------|
+| DB-01 | Initial schema (models) | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | 8 tables |
+| DB-02 | Initial Alembic migration | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | be2e648424ef |
+| DB-03 | Seed data script | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | seed.py idempotent |
+| DB-04 | Performance indexes | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | 56163805089b, EXPLAIN-verified |
+| DB-05 | order_ratings table | ✅ Done | Kiro | main | 2026-12-02 | 2026-12-02 | b9928685298e, one rating/order |
+
+---
+
 ## 🐛 Bug Tracker
 
 | # | Bug | Severity | Status | Found By | Fixed In | Notes |

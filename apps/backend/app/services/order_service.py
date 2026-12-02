@@ -83,6 +83,20 @@ class OrderService:
                     detail=f"Minimum order amount for this coupon is ₹{coupon.min_order_amount}",
                 )
 
+            # ─── Per-user limit: count this user's non-cancelled orders using this coupon ───
+            user_usage = await db.scalar(
+                select(func.count(Order.id)).where(
+                    Order.user_id == user_id,
+                    Order.coupon_id == coupon.id,
+                    Order.status != OrderStatus.CANCELLED,
+                )
+            )
+            if user_usage >= coupon.per_user_limit:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"You have already used this coupon the maximum number of times ({coupon.per_user_limit})",
+                )
+
             if coupon.discount_type == DiscountType.PERCENTAGE:
                 discount_amount = subtotal * (float(coupon.discount_value) / 100)
                 if coupon.max_discount_amount:

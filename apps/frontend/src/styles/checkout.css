@@ -1,0 +1,292 @@
+/* ─── CHECKOUT PAGE ───────────────────────────────────────────────── */
+.co-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(40px,5vw,72px) 32px clamp(64px,7vw,96px);
+}
+
+.co-wrap {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: clamp(32px,4vw,64px);
+  align-items: start;
+}
+
+.co-title {
+  margin: 0 0 36px;
+  font: 400 clamp(36px,5vw,64px)/.95 'Bowlby One SC', sans-serif;
+  letter-spacing: -.03em;
+}
+
+/* step progress */
+.co-steps {
+  display: flex;
+  gap: 0;
+  margin-bottom: 40px;
+  border-bottom: 2px solid var(--card);
+}
+.co-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px 16px;
+  font: 600 13px/1 'Oswald', sans-serif;
+  letter-spacing: .06em;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+.co-step--active { color: var(--ink); border-bottom-color: var(--red); }
+.co-step--done   { color: var(--red); }
+.co-step__num {
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.co-step--active .co-step__num { background: var(--red); border-color: var(--red); color: #fff; }
+.co-step--done   .co-step__num { background: var(--red); border-color: var(--red); color: #fff; }
+
+/* section */
+.co-section__title {
+  font: 400 clamp(22px,2.5vw,32px)/1 'Bowlby One SC', sans-serif;
+  letter-spacing: -.02em;
+  margin: 0 0 24px;
+}
+
+/* toggle buttons */
+.co-toggle {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.co-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 2px solid rgba(0,0,0,.14);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 14px/1 'Oswald', sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.co-toggle__btn--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #faf3e6;
+}
+
+/* form fields */
+.co-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.co-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+.co-field--half { grid-column: auto; }
+.co-field span {
+  font: 700 11px/1 'Oswald', sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.co-field input,
+.co-field select {
+  padding: 14px 16px;
+  border: 1.5px solid rgba(0,0,0,.14);
+  border-radius: 10px;
+  font: 300 16px/1 'Oswald', sans-serif;
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+  transition: border-color .15s;
+}
+.co-field input:focus { border-color: var(--ink); }
+.co-cod-note {
+  grid-column: 1 / -1;
+  font: 300 16px/1.5 'Oswald', sans-serif;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* nav buttons */
+.co-nav {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.co-next, .co-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: #faf3e6;
+  font: 600 16px/1 'Oswald', sans-serif;
+  cursor: pointer;
+  transition: background .18s;
+}
+.co-next:hover, .co-place:hover { background: var(--ink); }
+.co-next:disabled {
+  background: var(--card);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.co-back {
+  background: none;
+  border: none;
+  font: 600 15px/1 'Oswald', sans-serif;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+.co-back:hover { color: var(--ink); }
+
+/* review */
+.co-review {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.co-review__block {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+.co-review__block strong {
+  display: block;
+  font: 700 12px/1 'Oswald', sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+.co-review__block p {
+  margin: 0 0 4px;
+  font: 300 15px/1.5 'Oswald', sans-serif;
+  color: var(--muted);
+}
+.co-review__disclaimer {
+  font: 300 13px/1.4 'Oswald', sans-serif;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* summary sidebar */
+.co-summary {
+  position: sticky;
+  top: 100px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: clamp(24px,3vw,36px);
+}
+.co-summary__title {
+  margin: 0 0 20px;
+  font: 400 22px/1 'Bowlby One SC', sans-serif;
+  letter-spacing: -.02em;
+}
+.co-summary__items { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.co-summary__item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  align-items: start;
+}
+.co-summary__item-qty { font: 700 13px/1.4 'Oswald', sans-serif; color: var(--red); }
+.co-summary__item-name { font: 400 13px/1.4 'Oswald', sans-serif; color: var(--ink); }
+.co-summary__item-price { font: 700 13px/1 'Oswald', sans-serif; color: var(--ink); white-space: nowrap; }
+.co-summary__divider { border: 0; border-top: 1.5px solid rgba(0,0,0,.1); margin: 16px 0; }
+.co-summary__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 14px/1.6 'Oswald', sans-serif;
+  color: var(--muted);
+}
+.co-summary__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 700 18px/1 'Oswald', sans-serif;
+  color: var(--ink);
+  padding-top: 14px;
+  border-top: 1.5px solid rgba(0,0,0,.12);
+  margin-top: 10px;
+}
+.co-summary__note {
+  font: 300 12px/1.4 'Oswald', sans-serif;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+
+/* empty / success states */
+.co-empty, .co-success {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 40px 20px;
+}
+.co-empty__title, .co-success__title {
+  margin: 0;
+  font: 400 clamp(28px,4vw,52px)/1 'Bowlby One SC', sans-serif;
+  letter-spacing: -.03em;
+}
+.co-empty__body, .co-success__body {
+  margin: 0;
+  font: 300 clamp(15px,1.2vw,18px)/1.5 'Oswald', sans-serif;
+  color: var(--muted);
+  max-width: 440px;
+}
+.co-empty__btn, .co-success__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 32px;
+  background: var(--red);
+  color: #faf3e6;
+  border-radius: 999px;
+  text-decoration: none;
+  font: 600 16px/1 'Oswald', sans-serif;
+  transition: background .18s;
+  margin-top: 8px;
+}
+.co-empty__btn:hover, .co-success__btn:hover { background: var(--ink); }
+.co-success__icon { font-size: 72px; }
+
+/* responsive */
+@media (max-width: 1000px) {
+  .co-wrap { grid-template-columns: 1fr; }
+  .co-summary { position: static; order: -1; }
+}
+@media (max-width: 600px) {
+  .co-page { padding-left: 20px; padding-right: 20px; }
+  .co-steps { gap: 0; overflow-x: auto; }
+  .co-step { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+  .co-fields { grid-template-columns: 1fr; }
+  .co-field--half { grid-column: auto; }
+  .co-review { grid-template-columns: 1fr; }
+}

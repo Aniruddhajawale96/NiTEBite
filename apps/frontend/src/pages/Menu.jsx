@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { ProductCard } from '../components/ui/ReferenceComponents'
+import { useCart } from '../context/CartContext'
 import '../styles/menu.css'
 
 const REF = '/assets/reference/'
@@ -7,6 +8,10 @@ const A = '/assets/'
 
 function toSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+}
+
+function toPriceInt(str) {
+  return parseInt(str.replace(/[^\d]/g, ''), 10) || 0
 }
 
 const CATEGORIES = [
@@ -83,6 +88,22 @@ const FILTER_LABELS = [
 
 export default function Menu() {
   const [active, setActive] = useState(null)
+  const { add, items } = useCart()
+  const [added, setAdded] = useState({})
+
+  const handleAdd = (item) => {
+    add({
+      id: toSlug(item.name),
+      name: item.name,
+      price: toPriceInt(item.price),
+      image: item.image,
+      badge: item.badge || null,
+    })
+    setAdded(a => ({ ...a, [toSlug(item.name)]: true }))
+    setTimeout(() => setAdded(a => ({ ...a, [toSlug(item.name)]: false })), 1200)
+  }
+
+  const cartCount = id => items.find(i => i.id === id)?.qty || 0
 
   const scrollTo = (id) => {
     setActive(id)
@@ -136,16 +157,28 @@ export default function Menu() {
         >
           <h2 className="menu-category__heading">{cat.label}</h2>
           <div className="menu-category__grid">
-            {cat.items.map(item => (
-              <ProductCard
-                key={item.name}
-                name={item.name.toUpperCase()}
-                price={item.price}
-                image={item.image}
-                badge={item.badge}
-                href={'/menu/' + toSlug(item.name)}
-              />
-            ))}
+            {cat.items.map(item => {
+              const slug = toSlug(item.name)
+              const qty = cartCount(slug)
+              return (
+                <div key={item.name} className="menu-card-wrap">
+                  <ProductCard
+                    name={item.name.toUpperCase()}
+                    price={item.price}
+                    image={item.image}
+                    badge={item.badge}
+                  />
+                  <button
+                    type="button"
+                    className={`menu-add-btn${added[slug] ? ' menu-add-btn--added' : ''}`}
+                    onClick={() => handleAdd(item)}
+                    aria-label={`Add ${item.name} to cart`}
+                  >
+                    {added[slug] ? '✓ ADDED' : qty > 0 ? `IN CART (${qty})` : '+ ADD'}
+                  </button>
+                </div>
+              )
+            })}
           </div>
         </section>
       ))}

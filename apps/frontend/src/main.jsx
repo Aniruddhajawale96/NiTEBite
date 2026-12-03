@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './styles/typography/index.css'
 import './styles/site.css'
 import { ActionButton, RoundArrowButton, NavigationLink, Sticker, ProductCard, PhotoStack, PhotoTile } from './components/ui/ReferenceComponents'
+import { CartProvider, useCart } from './context/CartContext'
 import Home from './pages/Home'
 import OurStory from './pages/OurStory'
 import FAQPage from './pages/FAQ'
 import Instructions from './pages/Instructions'
 import Menu from './pages/Menu'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
 import Contact from './pages/Contact'
 import Events from './pages/Events'
 import Terms from './pages/Terms'
@@ -19,12 +22,22 @@ const routes = [ ['HOME','/'], ['MENU','/menu'], ['OUR STORY','/our-story'], ['E
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { count } = useCart()
   return <header className="header">
     <nav className={'header-nav' + (menuOpen ? ' is-open' : '')} aria-label="Main navigation">
       {routes.map(([label, href]) => <NavigationLink href={href} key={href}>{label}</NavigationLink>)}
     </nav>
     <a href="/" className="header-logo" aria-label="Nitebite home"><img src={A+'nitebite-logo-transparent.png'} alt="Nitebite" /></a>
-    <ActionButton className="header-cta" href="/menu">VIEW MENU</ActionButton>
+    <div className="header-actions">
+      <a href="/cart" className="header-cart" aria-label={`Cart${count ? ` — ${count} items` : ''}`}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M3 6h18M16 10a4 4 0 01-8 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+        {count > 0 && <span className="header-cart__badge">{count}</span>}
+      </a>
+      <ActionButton className="header-cta" href="/menu">VIEW MENU</ActionButton>
+    </div>
     <button className="menu-toggle" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? '×' : '☰'}</button>
   </header>
 }
@@ -109,6 +122,6 @@ function Footer(){return <footer className="footer"><div className="footer-grid"
 function DesignSystem(){return <><main><div className="intro"><span>BRAND KIT</span><h1>DESIGN SYSTEM</h1><p>Every color, type style and component in Nitebite. A shared visual reference to keep every new page loud, red and on brand.</p></div><ColorSection/><TypeSection/><ComponentSection/><Guide/></main></>}
 const pageTitles={'/':'HOME','/menu':'MENU','/our-story':'OUR STORY','/events':'EVENTS','/contact':'CONTACT','/terms':'TERMS','/privacy':'PRIVACY','/faq':'FAQ','/instructions':'INSTRUCTIONS','/404':'404'}
 function PendingPage({path}){const title=pageTitles[path]||'PAGE NOT FOUND';return <main className="pending"><span>COMING SOON</span><h1>{title}</h1><p>This page has not been built yet. Its reference has been collected for a future pass.</p><a className="pill outline" href="/design-system">VIEW DESIGN SYSTEM <span>→</span></a></main>}
-function App(){let path=window.location.pathname.replace(/\/$/,'')||'/';const isMenu=path==='/menu'||path.startsWith('/menu/');return <><Header/>{path==='/'?<Home/>:path==='/design-system'?<DesignSystem/>:path==='/our-story'?<OurStory/>:path==='/faq'?<FAQ/>:path==='/instructions'?<Instructions/>:isMenu?<Menu/>:path==='/contact'?<Contact/>:path==='/events'?<Events/>:path==='/terms'?<Terms/>:path==='/privacy'?<Privacy/>:<NotFound/>}<Footer/></>}
+function App(){let path=window.location.pathname.replace(/\/$/,'')||'/';const isMenu=path==='/menu'||path.startsWith('/menu/');return <><Header/>{path==='/'?<Home/>:path==='/design-system'?<DesignSystem/>:path==='/our-story'?<OurStory/>:path==='/faq'?<FAQPage/>:path==='/instructions'?<Instructions/>:isMenu?<Menu/>:path==='/cart'?<Cart/>:path==='/checkout'?<Checkout/>:path==='/contact'?<Contact/>:path==='/events'?<Events/>:path==='/terms'?<Terms/>:path==='/privacy'?<Privacy/>:<NotFound/>}<Footer/></>}
 
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(<CartProvider><App/></CartProvider>)

@@ -1,0 +1,167 @@
+/* ─── FOOTER (gf-* system matching Framer exactly) ─────────────── */
+.gf-wrap {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  overflow-x: hidden;
+  overflow-y: visible;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.gf {
+  width: 100%;
+  padding: 96px 48px 24px;
+  box-sizing: border-box;
+  font-family: var(--f-body);
+}
+
+.gf * { box-sizing: border-box; }
+
+.gf__grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1fr 1.3fr;
+  column-gap: 32px;
+  row-gap: 40px;
+  align-items: start;
+}
+
+/* ── Address cell ── */
+.gf__address {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.gf__pin { width: 36px; height: 36px; flex: none; }
+.gf__address p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: pre-line;
+}
+.gf__address a {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 400;
+  color: inherit;
+  text-decoration: none;
+  transition: color .15s ease;
+}
+.gf__address a:hover { color: var(--red); }
+
+/* ── Nav cells ── */
+.gf h3 {
+  margin: 0 0 26px;
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.gf__links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gf__links a,
+.gf__links span {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 400;
+  color: inherit;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color .15s ease;
+}
+.gf__links a:hover { color: var(--red); }
+
+/* ── Newsletter ── */
+.gf__join p {
+  margin: -12px 0 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 400;
+}
+.gf__signup {
+  display: flex;
+  align-items: center;
+  margin-top: 24px;
+  max-width: 320px;
+  height: 60px;
+  padding: 0 6px 0 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  transition: border-color .16s ease-out;
+}
+.gf__signup.is-error { border-color: var(--red); }
+.gf__signup input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 20px;
+}
+.gf__signup input::placeholder { color: inherit; opacity: 1; }
+.gf__signup button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.gf__signup button svg { transition: transform .16s ease-out; }
+.gf__signup button:hover svg { transform: translateX(3px); }
+.gf__msg {
+  margin: 14px 0 0;
+  font-size: 16px;
+  min-height: 20px;
+  color: var(--muted);
+}
+.gf__msg.is-error { color: var(--red); }
+
+/* ── Wordmark ── */
+.gf__word {
+  position: relative;
+  margin: 72px 0 0;
+  width: 100%;
+  color: var(--red);
+  line-height: 0;
+}
+
+/* ── Responsive ── */
+@container (max-width: 1100px) {
+  .gf { padding: 72px 32px 24px; }
+  .gf__grid { grid-template-columns: repeat(3, 1fr); }
+  .gf__address,
+  .gf__join { grid-column: 1 / -1; }
+  .gf__join { max-width: 420px; }
+  .gf__word { margin-top: 56px; }
+}
+
+@container (max-width: 600px) {
+  .gf { padding: 56px 20px 24px; }
+  .gf__grid { grid-template-columns: 1fr 1fr; row-gap: 36px; column-gap: 20px; }
+  .gf__pin { width: 28px; height: 28px; }
+  .gf__address { gap: 14px; }
+  .gf__address p, .gf h3 { font-size: 18px; }
+  .gf__links a,
+  .gf__links span,
+  .gf__join p,
+  .gf__signup input { font-size: 17px; }
+  .gf__links { gap: 10px; }
+  .gf h3 { margin-bottom: 16px; }
+  .gf__signup { height: 54px; }
+  .gf__signup button { width: 44px; height: 44px; }
+  .gf__word { margin-top: 44px; }
+}

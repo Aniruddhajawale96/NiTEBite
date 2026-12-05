@@ -1,13 +1,28 @@
 import React from 'react'
-import '../styles/our-story.css'
 
 const REF = '/assets/reference/'
 
 const BADGES = [
-  { label: 'MAGGI',  bg: '#DA0711', fg: '#FAF3E6', cls: 'story-manifesto__badge--maggi'  },
-  { label: 'FRIES',  bg: '#FFCA3A', fg: '#111111', cls: 'story-manifesto__badge--fries'  },
-  { label: 'CHEESY', bg: '#FFCA3A', fg: '#111111', cls: 'story-manifesto__badge--cheesy' },
-  { label: 'SPICY',  bg: '#111111', fg: '#FAF3E6', cls: 'story-manifesto__badge--spicy'  },
+  {
+    label: 'MAGGI',
+    badgeClass: 'bg-nb-red text-cream',
+    pos: 'left-[-24%] top-[-20%] -rotate-[10deg] animate-story-float-neg',
+  },
+  {
+    label: 'FRIES',
+    badgeClass: 'bg-mustard text-ink',
+    pos: 'right-[-24%] top-[-8%] rotate-[8deg] animate-story-float-pos [animation-delay:-2s]',
+  },
+  {
+    label: 'CHEESY',
+    badgeClass: 'bg-mustard text-ink',
+    pos: 'left-[-20%] top-[58%] rotate-[7deg] animate-story-float-cheesy [animation-delay:-1.2s]',
+  },
+  {
+    label: 'SPICY',
+    badgeClass: 'bg-ink text-cream',
+    pos: 'right-[-22%] top-[66%] -rotate-[9deg] animate-story-float-spicy [animation-delay:-0.5s]',
+  },
 ]
 
 const CHAPTERS = [
@@ -45,47 +60,74 @@ export default function OurStory() {
   return (
     <main>
       {/* Full-width banner */}
-      <div className="story-banner">
+      <div className="relative h-[300px] w-full overflow-hidden bg-ink">
         <img
           src={REF + 'maggi-fries.png'}
           alt="Maggi and fries — Nitebite comfort food"
           loading="eager"
+          className="block h-full w-full object-cover opacity-55"
         />
-        <h1 className="story-banner__title">OUR STORY</h1>
+        <h1 className="absolute inset-0 m-0 flex items-center justify-center font-brand text-[clamp(48px,7vw,96px)] font-normal leading-none tracking-[-0.03em] text-white uppercase">
+          OUR STORY
+        </h1>
       </div>
 
       {/* Manifesto quote */}
-      <section className="story-manifesto" aria-label="Our manifesto">
-        <div className="story-manifesto__body">
-          <div className="story-manifesto__stickers" aria-hidden="true">
+      <section
+        className="@container overflow-hidden bg-cream px-8 py-[clamp(64px,8vw,120px)] max-[760px]:px-5"
+        aria-label="Our manifesto"
+      >
+        <div className="relative mx-auto w-[min(66%,900px)] max-[1000px]:mx-5 max-[1000px]:w-auto">
+          <div
+            className="pointer-events-none absolute inset-0 max-[1000px]:static max-[1000px]:mb-6 max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-center max-[1000px]:gap-2"
+            aria-hidden="true"
+          >
             {BADGES.map(b => (
-              <div key={b.label} className={`story-manifesto__badge ${b.cls}`}>
+              <div
+                key={b.label}
+                className={`absolute w-[clamp(80px,9cqw,136px)] motion-reduce:animate-none max-[1000px]:relative max-[1000px]:top-auto! max-[1000px]:right-auto! max-[1000px]:left-auto! max-[1000px]:w-[clamp(72px,14cqw,108px)] max-[1000px]:rotate-0! max-[1000px]:animate-none! ${b.pos}`}
+              >
                 <div
-                  className="story-manifesto__badge-inner"
-                  style={{ background: b.bg, color: b.fg }}
+                  className={`flex aspect-[1.5/1] w-full items-center justify-center rounded-full font-body text-[clamp(10px,1cqw,16px)] font-bold leading-none tracking-[0.05em] uppercase ${b.badgeClass}`}
                 >
                   {b.label}
                 </div>
               </div>
             ))}
           </div>
-          <p className="story-manifesto__quote">
-            "HOT FOOD. LOUD FLAVORS. <em>THE CREW</em> AROUND THE TABLE. THAT IS WHAT NITEBITE IS ABOUT."
+          <p className="m-0 text-center font-brand text-[clamp(28px,3.6cqw,52px)] font-normal leading-[1.08] tracking-[-0.03em] text-ink uppercase">
+            "HOT FOOD. LOUD FLAVORS. <em className="not-italic text-nb-red">THE CREW</em> AROUND THE TABLE. THAT IS WHAT NITEBITE IS ABOUT."
           </p>
         </div>
       </section>
 
       {/* Chapter rows */}
-      <div className="story-chapters">
-        {CHAPTERS.map(ch => (
-          <div className="story-chapter" key={ch.num}>
-            <div className="story-chapter__text">
-              <span className="story-chapter__num">{ch.num}</span>
-              <h2 className="story-chapter__heading">{ch.heading}</h2>
-              <p className="story-chapter__body">{ch.body}</p>
+      <div className="bg-cream pb-[clamp(64px,8vw,112px)]">
+        {CHAPTERS.map((ch, idx) => (
+          <div
+            key={ch.num}
+            className={`mx-auto grid max-w-[1440px] grid-cols-2 items-center gap-[clamp(32px,4vw,80px)] px-8 py-[clamp(48px,6vw,80px)] max-[760px]:grid-cols-1 max-[760px]:gap-6 max-[760px]:px-5 ${
+              idx === 0 ? '' : 'border-t border-black/[0.08]'
+            }`}
+          >
+            <div className="flex flex-col gap-5">
+              <span className="font-body text-[13px] font-bold leading-none tracking-[0.1em] text-muted uppercase">
+                {ch.num}
+              </span>
+              <h2 className="m-0 font-brand text-[clamp(28px,3.5vw,52px)] font-normal leading-none tracking-[-0.03em] text-ink uppercase">
+                {ch.heading}
+              </h2>
+              <p className="m-0 max-w-[480px] font-body text-[clamp(16px,1.4vw,20px)] font-light leading-[1.55] text-ink max-[760px]:max-w-full">
+                {ch.body}
+              </p>
             </div>
-            <div className="story-chapter__photo">
-              <img src={ch.image} alt={ch.alt} loading="lazy" />
+            <div className="group aspect-[4/3] overflow-hidden rounded-[20px] bg-card max-[760px]:order-[-1] max-[760px]:aspect-video">
+              <img
+                src={ch.image}
+                alt={ch.alt}
+                loading="lazy"
+                className="block h-full w-full object-cover transition-transform duration-400 ease-in-out group-hover:scale-[1.03] motion-reduce:transition-none"
+              />
             </div>
           </div>
         ))}

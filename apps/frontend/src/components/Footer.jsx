@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import './Footer.css'
 
 const NAV_LINKS = [
   ['HOME', '/'],
@@ -12,8 +11,7 @@ const NAV_LINKS = [
 
 function WordmarkSVG() {
   return (
-    <svg viewBox="0 0 877 187.24" role="img" aria-label="NIGHTBITE"
-      style={{ display: 'block', width: '100%', height: 'auto' }}>
+    <svg viewBox="0 0 877 187.24" role="img" aria-label="NIGHTBITE" className="block h-auto w-full">
       <g transform="scale(0.7775 1)" fill="currentColor" fillRule="evenodd">
         <path d="M7 13 Q5 6 14 6 L43 5 Q50 5 55 15 L92 91 L89 12 Q89 5 97 6 L128 9 Q135 9 134 18 L131 173 Q131 182 122 183 L94 181 Q88 181 84 173 L46 99 L48 173 Q49 181 40 182 L10 180 Q3 179 4 171 Z" transform="translate(0 0) rotate(-2 68 94)" />
         <path d="M321.53,60.15c-1.22.18-2.79.65-3.86,1.92-1.2,1.43-1.2,3.22-1.21,3.7-.09,3.5-4.49,89.36,1.69,109.62.68,2.23,1.89,5,4.51,6.75,2.19,1.47,4.46,1.61,5.63,1.69,13.86.89,13.73,1.53,32.66,0,1.08-.09,3.24-.29,4.99-1.83,0,0,1.83-1.61,2.45-4.69,1.41-6.98-.05-107.83-.12-112.66.02-.27.11-1.85-1.08-3.15-1.34-1.47-3.2-1.36-3.43-1.35h-42.23ZM334.48,1.69c-3.25.84-6.33,2.48-9.01,4.5-2.44,1.84-4.58,4.15-6.19,6.74-1.9,3.06-3.37,6.56-3.94,10.12-.57,3.52-.35,7.23.56,10.68.86,3.24,2.41,6.37,4.51,8.99,2.24,2.81,6.4,6.17,9.57,7.87,2.25,1.21,4.79,1.93,7.32,2.25,3.57.45,8.34.35,11.82-.56,3.25-.85,6.36-2.44,9.01-4.5,2.85-2.21,5.46-5.35,7.32-8.43,1.35-2.24,2.4-4.73,2.82-7.31.57-3.55.3-8.31-.56-11.81-.74-3.01-2.11-5.92-3.94-8.43-2.11-2.9-4.85-5.39-7.88-7.31-2.56-1.62-5.46-2.87-8.45-3.37-3.55-.6-9.47-.34-12.95.56h-.01Z" transform="translate(141 0) translate(-315 0)" />
@@ -29,6 +27,12 @@ function WordmarkSVG() {
   )
 }
 
+const sectionHeadingClass =
+  'm-0 mb-[26px] font-body text-[22px] font-semibold leading-[1.1] uppercase @max-[600px]:mb-4 @max-[600px]:text-[18px]'
+const linkColClass = 'flex flex-col gap-3 @max-[600px]:gap-[10px]'
+const navLinkClass =
+  'font-body text-[20px] font-normal leading-[1.2] text-inherit uppercase no-underline transition-colors duration-150 ease-in-out hover:text-nb-red @max-[600px]:text-[17px]'
+
 export default function Footer() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState(null) // 'ok' | 'error'
@@ -41,58 +45,74 @@ export default function Footer() {
   }
 
   return (
-    <div className="gf-wrap">
-      <footer className="gf">
-        <div className="gf__grid">
-
+    <div className="@container relative w-full overflow-x-hidden overflow-y-visible bg-cream text-ink">
+      <footer className="w-full px-12 pt-24 pb-6 font-body @max-[1100px]:px-8 @max-[1100px]:pt-[72px] @max-[1100px]:pb-6 @max-[600px]:px-5 @max-[600px]:pt-14 @max-[600px]:pb-6">
+        <div className="grid grid-cols-[1.7fr_1fr_1fr_1fr_1.3fr] items-start gap-x-8 gap-y-10 @max-[1100px]:grid-cols-3 @max-[600px]:grid-cols-2 @max-[600px]:gap-x-5 @max-[600px]:gap-y-9">
           {/* Address */}
-          <div className="gf__address">
-            <svg className="gf__pin" viewBox="0 0 36 36" aria-hidden="true">
+          <div className="flex items-start gap-5 @max-[1100px]:col-span-full @max-[600px]:gap-[14px]">
+            <svg className="h-9 w-9 flex-none @max-[600px]:h-7 @max-[600px]:w-7" viewBox="0 0 36 36" aria-hidden="true">
               <path d="M18.003 0.9C10.15 0.9 3.79 7.26 3.79 15.11C3.79 25.6 14 35.1 18 35.1C22 35.1 32.21 25.6 32.21 15.11C32.21 7.26 25.85 0.9 18.003 0.9ZM18 21.84C14.47 21.85 11.6 19.01 11.59 15.48V15.39C11.61 11.85 14.5 8.99 18.04 9.01C21.58 9.04 24.43 11.93 24.41 15.47C24.39 18.99 21.53 21.84 18 21.84Z" fill="currentColor" />
             </svg>
             <div>
-              <p>123 FLAVOR STREET{'\n'}BROOKLYN, NY 11211</p>
-              <a href="mailto:hello@nitebite.com">hello@nitebite.com</a>
+              <p className="m-0 whitespace-pre-line text-[22px] font-semibold leading-[1.15] uppercase @max-[600px]:text-[18px]">
+                123 FLAVOR STREET{'\n'}BROOKLYN, NY 11211
+              </p>
+              <a
+                href="mailto:hello@nitebite.com"
+                className="mt-3 inline-block text-[18px] font-normal text-inherit no-underline transition-colors duration-150 ease-in-out hover:text-nb-red"
+              >
+                hello@nitebite.com
+              </a>
             </div>
           </div>
 
           {/* Quick Links */}
           <nav aria-label="Quick links">
-            <h3>QUICK LINKS</h3>
-            <div className="gf__links">
+            <h3 className={sectionHeadingClass}>QUICK LINKS</h3>
+            <div className={linkColClass}>
               {NAV_LINKS.map(([label, href]) => (
-                <a key={href} href={href}>{label}</a>
+                <a key={href} href={href} className={navLinkClass}>
+                  {label}
+                </a>
               ))}
             </div>
           </nav>
 
           {/* Social */}
           <nav aria-label="Social">
-            <h3>SOCIAL</h3>
-            <div className="gf__links">
-              <span>INSTAGRAM</span>
-              <span>TIKTOK</span>
-              <span>YOUTUBE</span>
-              <span>FACEBOOK</span>
+            <h3 className={sectionHeadingClass}>SOCIAL</h3>
+            <div className={linkColClass}>
+              {['INSTAGRAM', 'TIKTOK', 'YOUTUBE', 'FACEBOOK'].map(s => (
+                <span
+                  key={s}
+                  className="font-body text-[20px] font-normal leading-[1.2] text-inherit uppercase @max-[600px]:text-[17px]"
+                >
+                  {s}
+                </span>
+              ))}
             </div>
           </nav>
 
           {/* Company */}
           <nav aria-label="Company">
-            <h3>COMPANY</h3>
-            <div className="gf__links">
-              <a href="/privacy">PRIVACY</a>
-              <a href="/terms">TERMS</a>
-              <a href="/instructions">INSTRUCTIONS</a>
+            <h3 className={sectionHeadingClass}>COMPANY</h3>
+            <div className={linkColClass}>
+              <a href="/privacy" className={navLinkClass}>PRIVACY</a>
+              <a href="/terms" className={navLinkClass}>TERMS</a>
+              <a href="/instructions" className={navLinkClass}>INSTRUCTIONS</a>
             </div>
           </nav>
 
           {/* Newsletter */}
-          <div className="gf__join">
-            <h3>JOIN THE NITEBITE CREW</h3>
-            <p>Get exclusive drops, events and more.</p>
+          <div className="@max-[1100px]:col-span-full @max-[1100px]:max-w-[420px]">
+            <h3 className={sectionHeadingClass}>JOIN THE NITEBITE CREW</h3>
+            <p className="-mt-3 mb-0 text-[20px] font-normal leading-[1.3] @max-[600px]:text-[17px]">
+              Get exclusive drops, events and more.
+            </p>
             <form
-              className={`gf__signup${status === 'error' ? ' is-error' : ''}`}
+              className={`mt-6 flex h-[60px] max-w-[320px] items-center rounded-full border-[1.5px] pl-[22px] pr-[6px] transition-colors duration-[160ms] ease-out @max-[600px]:h-[54px] ${
+                status === 'error' ? 'border-nb-red' : 'border-current'
+              }`}
               aria-label="Newsletter signup"
               onSubmit={handleSubmit}
               noValidate
@@ -104,23 +124,40 @@ export default function Footer() {
                 onChange={e => setEmail(e.target.value)}
                 aria-label="Your email"
                 aria-invalid={status === 'error'}
+                className="min-w-0 flex-1 border-0 bg-transparent font-body text-[20px] text-inherit outline-none placeholder:text-inherit placeholder:opacity-100 @max-[600px]:text-[17px]"
               />
-              <button type="submit" aria-label="Subscribe">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <button
+                type="submit"
+                aria-label="Subscribe"
+                className="group flex h-12 w-12 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-nb-red text-cream @max-[600px]:h-11 @max-[600px]:w-11"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="transition-transform duration-[160ms] ease-out group-hover:translate-x-[3px]"
+                >
                   <path d="M4 12h15M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </form>
-            <div className="gf__msg" role="status" aria-live="polite">
-              {status === 'ok' && 'Thanks! You\'re on the list.'}
+            <div
+              className={`mt-[14px] min-h-[20px] text-[16px] ${
+                status === 'error' ? 'text-nb-red' : 'text-muted'
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              {status === 'ok' && "Thanks! You're on the list."}
               {status === 'error' && 'Enter a valid email.'}
             </div>
           </div>
-
         </div>
 
         {/* Full-width wordmark at bottom */}
-        <div className="gf__word" aria-hidden="true">
+        <div className="relative mt-[72px] w-full leading-none text-nb-red @max-[1100px]:mt-14 @max-[600px]:mt-11" aria-hidden="true">
           <WordmarkSVG />
         </div>
       </footer>

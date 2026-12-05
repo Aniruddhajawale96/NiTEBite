@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react'
-import './Header.css'
+import React, { useState, useEffect, useRef } from 'react'
+import { useCart } from '../context/CartContext'
 
 const NAV = [
   ['HOME', '/'],
@@ -11,20 +11,22 @@ const NAV = [
 
 /* Animated hamburger that morphs into an X */
 function Burger({ open }) {
+  const groupMotion =
+    'origin-center [transform-box:fill-box] transition-[transform,opacity] duration-[280ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none'
+
   return (
-    <svg className={`gh-burger${open ? ' is-open' : ''}`} width="34" height="30"
-      viewBox="0 0 34 30" aria-hidden="true">
-      <g className="gh-burger__top">
+    <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+      <g className={`${groupMotion} ${open ? 'translate-y-[8px] rotate-45 scale-y-[0.55]' : ''}`}>
         <path d="M3 11 C3 4.5 9 1.5 17 1.5 C25 1.5 31 4.5 31 11 Z" fill="#E8A33D" />
         <circle cx="11" cy="6" r="0.9" fill="#FAF3E6" />
         <circle cx="17" cy="4.6" r="0.9" fill="#FAF3E6" />
         <circle cx="23" cy="6" r="0.9" fill="#FAF3E6" />
       </g>
-      <g className="gh-burger__patty">
+      <g className={`${groupMotion} ${open ? 'translate-x-[26px] opacity-0' : ''}`}>
         <rect x="2" y="13" width="30" height="4.5" rx="2.25" fill="#5A2A12" />
         <path d="M5 13 H29 L26 16.5 L22 14.5 L18 17 L14 14.5 L10 16.5 Z" fill="#F6C23E" />
       </g>
-      <g className="gh-burger__bottom">
+      <g className={`${groupMotion} ${open ? '-translate-y-[8px] -rotate-45 scale-y-[0.55]' : ''}`}>
         <path d="M3 20 H31 C31 25 27 28 22 28 H12 C7 28 3 25 3 20 Z" fill="#E8A33D" />
       </g>
     </svg>
@@ -34,8 +36,7 @@ function Burger({ open }) {
 /* Full-width SVG wordmark (extracted from Framer source) */
 function LogoSVG() {
   return (
-    <svg viewBox="0 0 877 187.24" role="img" aria-label="Nightbite"
-      style={{ display: 'block', width: '100%', height: 'auto' }}>
+    <svg viewBox="0 0 877 187.24" role="img" aria-label="Nightbite" className="block h-auto w-full">
       <g transform="scale(0.7775 1)" fill="currentColor" fillRule="evenodd">
         <path d="M7 13 Q5 6 14 6 L43 5 Q50 5 55 15 L92 91 L89 12 Q89 5 97 6 L128 9 Q135 9 134 18 L131 173 Q131 182 122 183 L94 181 Q88 181 84 173 L46 99 L48 173 Q49 181 40 182 L10 180 Q3 179 4 171 Z" transform="translate(0 0) rotate(-2 68 94)" />
         <path d="M321.53,60.15c-1.22.18-2.79.65-3.86,1.92-1.2,1.43-1.2,3.22-1.21,3.7-.09,3.5-4.49,89.36,1.69,109.62.68,2.23,1.89,5,4.51,6.75,2.19,1.47,4.46,1.61,5.63,1.69,13.86.89,13.73,1.53,32.66,0,1.08-.09,3.24-.29,4.99-1.83,0,0,1.83-1.61,2.45-4.69,1.41-6.98-.05-107.83-.12-112.66.02-.27.11-1.85-1.08-3.15-1.34-1.47-3.2-1.36-3.43-1.35h-42.23ZM334.48,1.69c-3.25.84-6.33,2.48-9.01,4.5-2.44,1.84-4.58,4.15-6.19,6.74-1.9,3.06-3.37,6.56-3.94,10.12-.57,3.52-.35,7.23.56,10.68.86,3.24,2.41,6.37,4.51,8.99,2.24,2.81,6.4,6.17,9.57,7.87,2.25,1.21,4.79,1.93,7.32,2.25,3.57.45,8.34.35,11.82-.56,3.25-.85,6.36-2.44,9.01-4.5,2.85-2.21,5.46-5.35,7.32-8.43,1.35-2.24,2.4-4.73,2.82-7.31.57-3.55.3-8.31-.56-11.81-.74-3.01-2.11-5.92-3.94-8.43-2.11-2.9-4.85-5.39-7.88-7.31-2.56-1.62-5.46-2.87-8.45-3.37-3.55-.6-9.47-.34-12.95.56h-.01Z" transform="translate(141 0) translate(-315 0)" />
@@ -51,49 +52,117 @@ function LogoSVG() {
   )
 }
 
-export default function Header() {
-  const [open, setOpen] = useState(false)
+function CartPill({ count, bump }) {
+  return (
+    <a
+      href="/cart"
+      aria-label={`Cart (${count} items)`}
+      className={`relative inline-flex h-[44px] items-center gap-2 rounded-full border-2 border-ink px-4 font-body text-[14px] font-bold leading-none text-ink no-underline transition-[background-color,color,transform] duration-150 hover:bg-ink hover:text-cream active:scale-95 ${
+        bump ? 'scale-110' : 'scale-100'
+      }`}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M6 6h15l-1.5 9h-12L5 3H2"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="9.5" cy="19.5" r="1.5" fill="currentColor" />
+        <circle cx="17.5" cy="19.5" r="1.5" fill="currentColor" />
+      </svg>
+      <span
+        className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-body text-[12px] font-bold leading-none tabular-nums transition-colors duration-150 ${
+          count > 0 ? 'bg-nb-red text-cream' : 'bg-card text-ink'
+        }`}
+      >
+        {count}
+      </span>
+    </a>
+  )
+}
 
-  // Lock body scroll when drawer open
+const orderPillClass =
+  'group inline-flex min-h-[44px] items-center gap-3 rounded-full bg-nb-red px-[22px] py-[14px] font-body text-[16px] font-semibold leading-none whitespace-nowrap text-cream no-underline transition-[background-color,transform] duration-[160ms] ease-out cursor-pointer [-webkit-tap-highlight-color:transparent] hover:bg-ink active:scale-[0.97]'
+
+export default function Header({ currentPath = '/' }) {
+  const [open, setOpen] = useState(false)
+  const { count } = useCart()
+  const [bump, setBump] = useState(false)
+  const prevCountRef = useRef(count)
+
+  // Pulse cart pill whenever item count increases
+  useEffect(() => {
+    if (count > prevCountRef.current) {
+      setBump(true)
+      const t = setTimeout(() => setBump(false), 260)
+      prevCountRef.current = count
+      return () => clearTimeout(t)
+    }
+    prevCountRef.current = count
+  }, [count])
+
+  // Lock body scroll & handle Escape when drawer open
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!open) return () => { document.body.style.overflow = '' }
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
-  // Close on route change (simple window navigation)
-  const navigate = (href) => {
-    setOpen(false)
-    window.location.href = href
-  }
+  const isActive = (href) =>
+    href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(href + '/')
 
   return (
     <>
-      <div className="gh-wrap">
-        <header className="gh">
+      <div className="@container sticky top-0 z-[900] w-full border-b border-black/[0.06] bg-cream/95 text-ink backdrop-blur-[6px]">
+        <header className="grid min-h-[84px] w-full flex-1 grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-[16px] @max-[960px]:min-h-[70px] @max-[960px]:grid-cols-[auto_1fr_auto] @max-[960px]:gap-3 @max-[960px]:px-5 @max-[960px]:py-3 @max-[520px]:px-[14px] @max-[520px]:py-[10px]">
           {/* Desktop nav */}
-          <nav className="gh__nav" aria-label="Primary">
-            {NAV.map(([label, href]) => (
-              <a key={href} href={href}>{label}</a>
-            ))}
+          <nav className="flex items-center gap-[26px] @max-[960px]:hidden" aria-label="Primary">
+            {NAV.map(([label, href]) => {
+              const active = isActive(href)
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`font-body text-[16px] font-semibold leading-none whitespace-nowrap no-underline transition-colors duration-[160ms] ease-out [-webkit-tap-highlight-color:transparent] ${
+                    active ? 'text-nb-red underline decoration-2 underline-offset-[6px]' : 'text-ink hover:text-nb-red'
+                  }`}
+                >
+                  {label}
+                </a>
+              )
+            })}
           </nav>
 
           {/* Centre logo */}
-          <a className="gh__logo" href="/" aria-label="Nightbite">
+          <a
+            href="/"
+            aria-label="Nightbite"
+            className="flex w-[210px] max-w-[30cqw] flex-none items-center justify-center text-nb-red no-underline transition-transform duration-150 hover:scale-[1.02] [-webkit-tap-highlight-color:transparent] @max-[960px]:col-start-1 @max-[960px]:row-start-1 @max-[960px]:w-[152px] @max-[960px]:justify-start @max-[520px]:w-[120px]"
+          >
             <LogoSVG />
           </a>
 
-          {/* Right: order CTA + burger */}
-          <div className="gh__actions">
-            <a className="gh__order" href="/menu">
+          {/* Right: cart pill + order CTA + burger */}
+          <div className="flex items-center justify-end gap-3 @max-[960px]:col-start-3">
+            <CartPill count={count} bump={bump} />
+            <a href="/menu" className={`${orderPillClass} @max-[960px]:hidden`}>
               <span>ORDER NOW</span>
-              <b aria-hidden="true">→</b>
+              <b className="inline-block transition-transform duration-[160ms] ease-out group-hover:translate-x-1" aria-hidden="true">→</b>
             </a>
             <button
-              className="gh__toggle"
               type="button"
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
               onClick={() => setOpen(o => !o)}
+              className="hidden h-12 w-12 cursor-pointer items-center justify-center border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] @max-[960px]:inline-flex"
             >
               <Burger open={open} />
             </button>
@@ -103,41 +172,73 @@ export default function Header() {
 
       {/* Drawer overlay */}
       <div
-        className={`gh-drawer-overlay${open ? ' is-open' : ''}`}
         onClick={() => setOpen(false)}
         aria-hidden="true"
+        className={`fixed inset-0 z-[9998] bg-black/35 transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+          open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       />
 
       {/* Slide-in drawer */}
       <nav
-        className={`gh-drawer${open ? ' is-open' : ''}`}
         aria-label="Mobile navigation"
         aria-hidden={!open}
+        className={`fixed top-0 right-0 bottom-0 z-[9999] flex w-[min(420px,100vw)] flex-col bg-cream px-[22px] pt-4 pb-8 text-ink transition-transform duration-[280ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
+          open ? 'visible translate-x-0' : 'invisible translate-x-full'
+        }`}
       >
-        <div className="gh-drawer__top">
-          <a className="gh__logo" href="/" aria-label="Nightbite" onClick={() => setOpen(false)}>
+        <div className="flex min-h-[56px] items-center justify-between">
+          <a
+            href="/"
+            aria-label="Nightbite"
+            onClick={() => setOpen(false)}
+            className="flex w-[140px] max-w-none flex-none items-center justify-start text-nb-red no-underline [-webkit-tap-highlight-color:transparent]"
+          >
             <LogoSVG />
           </a>
           <button
-            className="gh__toggle"
             type="button"
             aria-label="Close menu"
             onClick={() => setOpen(false)}
+            className="inline-flex h-12 w-12 cursor-pointer items-center justify-center border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent]"
           >
             <Burger open={true} />
           </button>
         </div>
 
-        <div className="gh-drawer__links">
-          {NAV.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
-          ))}
+        <div className="mt-8 flex flex-col">
+          {NAV.map(([label, href]) => {
+            const active = isActive(href)
+            return (
+              <a
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                className={`border-b border-black/10 py-3 font-brand text-[40px] leading-[1.1] tracking-[-0.03em] no-underline transition-colors duration-[160ms] ease-out [-webkit-tap-highlight-color:transparent] ${
+                  active ? 'text-nb-red' : 'text-ink hover:text-nb-red'
+                }`}
+              >
+                {label}
+              </a>
+            )
+          })}
         </div>
 
-        <div className="gh-drawer__cta">
-          <a className="gh__order" href="/menu" onClick={() => setOpen(false)}>
+        <div className="mt-auto flex flex-col gap-3 pt-6">
+          <a
+            href="/cart"
+            onClick={() => setOpen(false)}
+            className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-ink bg-transparent px-[22px] font-body text-[17px] font-semibold text-ink no-underline transition-colors duration-150 hover:bg-ink hover:text-cream"
+          >
+            VIEW CART ({count})
+          </a>
+          <a
+            href="/menu"
+            onClick={() => setOpen(false)}
+            className={`${orderPillClass} w-full justify-center px-[22px] py-[18px] text-[18px]`}
+          >
             <span>ORDER NOW</span>
-            <b aria-hidden="true">→</b>
+            <b className="inline-block transition-transform duration-[160ms] ease-out group-hover:translate-x-1" aria-hidden="true">→</b>
           </a>
         </div>
       </nav>

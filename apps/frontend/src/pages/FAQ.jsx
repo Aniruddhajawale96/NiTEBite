@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { ActionButton } from '../components/ui/ReferenceComponents'
-import '../styles/faq.css'
 
 const QUESTIONS = [
   [
@@ -40,29 +39,39 @@ const QUESTIONS = [
 function FAQAccordion() {
   const [open, setOpen] = useState(0)
   return (
-    <div className="faq-list">
-      {QUESTIONS.map(([q, a], i) => (
-        <div className="faq-item" key={q}>
-          <button
-            className="faq-question"
-            aria-expanded={open === i}
-            aria-controls={`faq-answer-${i}`}
-            onClick={() => setOpen(open === i ? -1 : i)}
-          >
-            {q}
-            <span className={'faq-icon' + (open === i ? ' active' : '')}>
-              {open === i ? '×' : '+'}
-            </span>
-          </button>
-          <div
-            id={`faq-answer-${i}`}
-            hidden={open !== i}
-            className="faq-answer"
-          >
-            {a}
+    <div className="flex flex-col border-t border-black/10">
+      {QUESTIONS.map(([q, a], i) => {
+        const isOpen = open === i
+        return (
+          <div className="border-b border-black/10" key={q}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={`faq-answer-${i}`}
+              onClick={() => setOpen(isOpen ? -1 : i)}
+              className="flex w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-6 text-left font-brand text-[clamp(18px,2vw,24px)] font-normal leading-[1.2] tracking-[-0.02em] text-ink transition-colors duration-150 hover:text-nb-red"
+            >
+              <span>{q}</span>
+              <span
+                className={`flex h-9 w-9 flex-none items-center justify-center rounded-full border-2 font-body text-[22px] font-semibold leading-none transition-colors duration-150 ${
+                  isOpen
+                    ? 'border-nb-red bg-nb-red text-cream'
+                    : 'border-black/15 bg-transparent text-ink'
+                }`}
+              >
+                {isOpen ? '×' : '+'}
+              </span>
+            </button>
+            <div
+              id={`faq-answer-${i}`}
+              hidden={!isOpen}
+              className="pb-6 font-body text-[clamp(15px,1.3vw,18px)] font-light leading-[1.6] text-muted"
+            >
+              {a}
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -70,20 +79,28 @@ function FAQAccordion() {
 export default function FAQ() {
   return (
     <main>
-      <div className="faq-page">
-        <span className="faq-page__kicker">FAQ</span>
-        <h1 className="faq-page__title">GOOD QUESTIONS.<br />QUICK ANSWERS.</h1>
-        <p className="faq-page__subtitle">
+      <div className="mx-auto max-w-[1440px] bg-cream px-8 py-[clamp(64px,8vw,112px)] max-[760px]:px-5">
+        <span className="mb-5 block text-center font-body text-[15px] font-bold leading-none tracking-[0.1em] text-mustard uppercase">
+          FAQ
+        </span>
+        <h1 className="m-0 mb-4 text-center font-brand text-[clamp(36px,5vw,72px)] font-normal leading-none tracking-[-0.04em] text-ink uppercase">
+          GOOD QUESTIONS.<br />QUICK ANSWERS.
+        </h1>
+        <p className="mx-auto mt-0 mb-14 max-w-[540px] text-center font-body text-[clamp(16px,1.4vw,20px)] font-light leading-[1.5] text-muted">
           Ordering, groups, allergens and visiting us — the short version.
         </p>
 
-        <div className="faq-page__list">
+        <div className="mx-auto max-w-[860px]">
           <FAQAccordion />
 
-          <div className="faq-cta">
-            <span className="faq-cta__kicker">STILL HUNGRY?</span>
-            <h2 className="faq-cta__heading">ASK US ANYTHING.</h2>
-            <p className="faq-cta__body">
+          <div className="mx-auto mt-[clamp(48px,6vw,80px)] flex max-w-[860px] flex-col items-center gap-5 rounded-[20px] bg-nb-red px-[clamp(32px,5vw,80px)] py-[clamp(40px,6vw,80px)] text-center max-[760px]:px-6 max-[760px]:py-9">
+            <span className="font-body text-[13px] font-bold leading-none tracking-[0.12em] text-cream uppercase opacity-80">
+              STILL HUNGRY?
+            </span>
+            <h2 className="m-0 font-brand text-[clamp(32px,4vw,56px)] font-normal leading-none tracking-[-0.03em] text-cream uppercase">
+              ASK US ANYTHING.
+            </h2>
+            <p className="m-0 max-w-[480px] font-body text-[clamp(15px,1.2vw,18px)] font-light leading-[1.5] text-cream opacity-90">
               Call during opening hours or send us a message — we usually reply the same day.
             </p>
             <ActionButton href="/contact" variant="cream-outline">CONTACT US</ActionButton>

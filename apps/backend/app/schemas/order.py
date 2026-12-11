@@ -44,6 +44,7 @@ class OrderResponse(BaseModel):
 class OrderStatusUpdate(BaseModel):
     status: OrderStatus
     estimated_delivery_time: Optional[int] = None   # minutes, set when confirming
+    payment_status: Optional[PaymentStatus] = None
 
 
 class AssignDeliveryAgent(BaseModel):
@@ -56,5 +57,79 @@ class OrderListResponse(BaseModel):
     status: OrderStatus
     total_amount: float
     placed_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class AdminOrderUser(BaseModel):
+    id: str
+    phone: str
+    name: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
+class AdminOrderAddress(BaseModel):
+    id: str
+    label: str
+    address_line1: str
+    address_line2: Optional[str] = None
+    city: str
+    state: str
+    pincode: str
+    landmark: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
+class AdminOrderCoupon(BaseModel):
+    id: str
+    code: str
+    discount_type: str
+    discount_value: float
+
+    model_config = {"from_attributes": True}
+
+
+class AdminOrderRating(BaseModel):
+    id: str
+    rating: int
+    comment: Optional[str] = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class AdminOrderListResponse(BaseModel):
+    id: str
+    order_number: str
+    status: OrderStatus
+    payment_status: PaymentStatus
+    subtotal: float
+    discount_amount: float
+    delivery_fee: float
+    total_amount: float
+    estimated_delivery_time: Optional[int] = None
+    special_instructions: Optional[str] = None
+    assigned_agent_id: Optional[str] = None
+    placed_at: datetime
+    updated_at: datetime
+    user: Optional[AdminOrderUser] = None
+    delivery_agent: Optional[AdminOrderUser] = None
+    delivery_address: Optional[AdminOrderAddress] = None
+    items: list[OrderItemResponse] = []
+
+    model_config = {"from_attributes": True}
+
+
+class AdminOrderResponse(OrderResponse):
+    assigned_agent_id: Optional[str] = None
+    confirmed_at: Optional[datetime] = None
+    delivered_at: Optional[datetime] = None
+    user: Optional[AdminOrderUser] = None
+    delivery_agent: Optional[AdminOrderUser] = None
+    delivery_address: Optional[AdminOrderAddress] = None
+    coupon: Optional[AdminOrderCoupon] = None
+    rating: Optional[AdminOrderRating] = None
 
     model_config = {"from_attributes": True}

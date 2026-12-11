@@ -4,10 +4,13 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 
 from app.core.database import get_db
+from app.core.dependencies import get_current_user
+from app.models.user import User
 from app.schemas.auth import (
     SendOTPRequest, VerifyOTPRequest, RefreshTokenRequest,
     TokenResponse, OTPSentResponse,
 )
+from app.schemas.profile import ProfileResponse
 from app.services.auth_service import AuthService
 
 router = APIRouter()
@@ -46,3 +49,9 @@ async def refresh_token(
     """Exchange a valid refresh token for a new access token."""
     tokens = await AuthService.refresh_tokens(db, body.refresh_token)
     return tokens
+
+
+@router.get("/me", response_model=ProfileResponse, status_code=status.HTTP_200_OK)
+async def get_me(current_user: User = Depends(get_current_user)):
+    """Return the currently authenticated user (works for customers, kitchen staff, delivery agents, and admins)."""
+    return current_user

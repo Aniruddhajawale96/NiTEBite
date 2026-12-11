@@ -33,3 +33,4 @@ slowapi==0.1.9
 
 # ─── Cloudinary (menu images) ──────────────────────────────────────────────────
 cloudinary==1.40.0
+python-multipart==0.0.34

@@ -27,7 +27,20 @@ class MenuService:
         categories = result.scalars().all()
         # Filter out unavailable items
         for cat in categories:
-            cat.items = [i for i in cat.items if i.is_available]
+            cat.items = sorted([i for i in cat.items if i.is_available], key=lambda x: x.sort_order)
+        return categories
+
+    @staticmethod
+    async def get_admin_full_menu(db: AsyncSession) -> list[Category]:
+        """Return all categories (including inactive) and all items (including unavailable) for admin management."""
+        result = await db.execute(
+            select(Category)
+            .options(selectinload(Category.items))
+            .order_by(Category.sort_order, Category.created_at)
+        )
+        categories = result.scalars().all()
+        for cat in categories:
+            cat.items = sorted(cat.items, key=lambda x: (x.sort_order, x.name.lower()))
         return categories
 
     @staticmethod

@@ -5,7 +5,7 @@ from datetime import datetime, timezone, date
 from typing import Optional
 
 from fastapi import HTTPException, status
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -188,10 +188,31 @@ class OrderService:
     # ─── Admin ────────────────────────────────────────────────────────────────
 
     @staticmethod
-    async def get_all_orders(db: AsyncSession, status: Optional[OrderStatus] = None) -> list[Order]:
-        query = select(Order)
+    async def get_all_orders(
+        db: AsyncSession,
+        status: Optional[OrderStatus] = None,
+        search: Optional[str] = None,
+    ) -> list[Order]:
+        query = (
+            select(Order)
+            .options(
+                selectinload(Order.user),
+                selectinload(Order.delivery_agent),
+                selectinload(Order.delivery_address),
+                selectinload(Order.items).selectinload(OrderItem.menu_item),
+            )
+        )
         if status:
             query = query.where(Order.status == status)
+        if search:
+            term = f"%{search.strip()}%"
+            query = query.join(Order.user).where(
+                or_(
+                    Order.order_number.ilike(term),
+                    User.name.ilike(term),
+                    User.phone.ilike(term),
+                )
+            )
         result = await db.execute(query.order_by(Order.placed_at.desc()))
         return result.scalars().all()
 
@@ -201,21 +222,31 @@ class OrderService:
         order.status = body.status
         if body.estimated_delivery_time is not None:
             order.estimated_delivery_time = body.estimated_delivery_time
-        if body.status == OrderStatus.CONFIRMED:
+        if body.payment_status is not None:
+            order.payment_status = body.payment_status
+        if body.status == OrderStatus.CONFIRMED and not order.confirmed_at:
             order.confirmed_at = datetime.now(timezone.utc)
         if body.status == OrderStatus.DELIVERED:
-            order.delivered_at = datetime.now(timezone.utc)
-            order.payment_status = PaymentStatus.PAID
+            if not order.delivered_at:
+                order.delivered_at = datetime.now(timezone.utc)
+            if body.payment_status is None:
+                order.payment_status = PaymentStatus.PAID
         await db.flush()
 
-        # Notify customer
+        # Notify customer & admin portals
         await ws_manager.send_to_user(order.user_id, {
             "event": "order_status_update",
             "order_id": order_id,
             "status": body.status.value,
             "estimated_delivery_time": body.estimated_delivery_time,
         })
-        return order
+        await ws_manager.broadcast_to_admins({
+            "event": "order_updated",
+            "order_id": order_id,
+            "order_number": order.order_number,
+            "status": body.status.value,
+        })
+        return await OrderService._load_order(db, order_id)
 
     @staticmethod
     async def assign_agent(db: AsyncSession, order_id: str, agent_id: str) -> Order:
@@ -228,7 +259,13 @@ class OrderService:
         order = await OrderService._load_order(db, order_id)
         order.assigned_agent_id = agent_id
         await db.flush()
-        return order
+        await ws_manager.broadcast_to_admins({
+            "event": "order_updated",
+            "order_id": order_id,
+            "order_number": order.order_number,
+            "assigned_agent_id": agent_id,
+        })
+        return await OrderService._load_order(db, order_id)
 
     # ─── Analytics ────────────────────────────────────────────────────────────
 
@@ -312,7 +349,12 @@ class OrderService:
             select(Order)
             .where(Order.id == order_id)
             .options(
-                selectinload(Order.items).selectinload(OrderItem.menu_item)
+                selectinload(Order.user),
+                selectinload(Order.delivery_agent),
+                selectinload(Order.delivery_address),
+                selectinload(Order.coupon),
+                selectinload(Order.rating),
+                selectinload(Order.items).selectinload(OrderItem.menu_item),
             )
         )
         order = result.scalar_one_or_none()

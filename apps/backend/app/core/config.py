@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     # QR / Frontend
     FRONTEND_BASE_URL: str = "http://localhost:3000"
+    ADMIN_BASE_URL: str = "http://localhost:3001"
+    UPLOAD_DIR: str = "/app/uploads"
 
     class Config:
         env_file = ".env"

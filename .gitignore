@@ -28,6 +28,10 @@ alembic/versions/*.pyc
 # Docker
 *.log
 
+# Node / Frontend
+node_modules/
+.vite-temp/
+
 # IDE
 .vscode/
 .idea/

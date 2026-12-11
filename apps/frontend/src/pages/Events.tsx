@@ -3,6 +3,17 @@ import { ActionButton } from '../components/ui/ReferenceComponents'
 
 const REF = '/assets/reference/'
 
+interface PartyPack {
+  name: string
+  price: string
+  guests: string
+  defaultGuests: string
+  defaultType: string
+  perks: string[]
+  highlight: boolean
+  badge: string | null
+}
+
 const EVENT_TYPES = [
   {
     label: 'BIRTHDAYS',
@@ -28,9 +39,9 @@ const EVENT_TYPES = [
     image: REF + 'friends-sharing.png',
     alt: 'Full venue buyout at Nitebite',
   },
-]
+] as const
 
-const PACKS = [
+const PACKS: PartyPack[] = [
   {
     name: 'THE STACK',
     price: '₹999',
@@ -81,27 +92,43 @@ const formLabelClass = 'font-body text-[13px] font-semibold leading-none trackin
 const formInputClass =
   'w-full appearance-none rounded-[10px] border-2 border-transparent bg-card px-[18px] py-[14px] font-body text-[16px] font-normal leading-none text-ink outline-none transition-[border-color] duration-[180ms] focus:border-nb-red'
 
+interface EventFormState {
+  name: string
+  email: string
+  phone: string
+  date: string
+  guests: string
+  type: string
+  message: string
+}
+
 export default function Events() {
-  const [selectedPack, setSelectedPack] = useState(null)
-  const [form, setForm] = useState({
-    name: '', email: '', phone: '', date: '',
-    guests: '', type: '', message: '',
+  const [selectedPack, setSelectedPack] = useState<string | null>(null)
+  const [form, setForm] = useState<EventFormState>({
+    name: '',
+    email: '',
+    phone: '',
+    date: '',
+    guests: '',
+    type: '',
+    message: '',
   })
-  const [errors, setErrors] = useState({})
+  const [errors, setErrors] = useState<Partial<Record<keyof EventFormState, string>>>({})
   const [submitted, setSubmitted] = useState(false)
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
-    setForm(prev => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: null }))
+    const key = name as keyof EventFormState
+    setForm((prev) => ({ ...prev, [key]: value }))
+    if (errors[key]) {
+      setErrors((prev) => ({ ...prev, [key]: undefined }))
     }
   }
 
-  const pickPack = (pack) => {
+  const pickPack = (pack: PartyPack) => {
     setSelectedPack(pack.name)
     setSubmitted(false)
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       type: pack.defaultType,
       guests: prev.guests || pack.defaultGuests,
@@ -114,9 +141,9 @@ export default function Events() {
     }
   }
 
-  const pickEventType = (optionValue) => {
+  const pickEventType = (optionValue: string) => {
     setSubmitted(false)
-    setForm(prev => ({ ...prev, type: optionValue }))
+    setForm((prev) => ({ ...prev, type: optionValue }))
     const el = document.getElementById('enquiry-form')
     if (el) {
       const top = el.getBoundingClientRect().top + window.scrollY - 96
@@ -124,9 +151,9 @@ export default function Events() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const nextErrors = {}
+    const nextErrors: Partial<Record<keyof EventFormState, string>> = {}
     if (!form.name.trim()) nextErrors.name = 'Please enter your name.'
     if (!form.email.trim() || !form.email.includes('@')) nextErrors.email = 'Please enter a valid email.'
     if (!form.date) nextErrors.date = 'Please pick an event date.'
@@ -142,7 +169,6 @@ export default function Events() {
 
   return (
     <main className="bg-cream pb-[clamp(64px,8vw,112px)]">
-      {/* Hero */}
       <div className="mx-auto max-w-[1440px] px-8 pt-[clamp(64px,8vw,112px)] pb-12 text-center max-[760px]:px-5">
         <span className="mb-5 block font-body text-[15px] font-bold leading-none tracking-[0.1em] text-mustard uppercase">
           PRIVATE EVENTS
@@ -156,9 +182,8 @@ export default function Events() {
         </p>
       </div>
 
-      {/* Event type cards */}
       <div className="mx-auto grid max-w-[1440px] grid-cols-3 gap-4 px-8 pt-0 pb-12 max-[760px]:grid-cols-1 max-[760px]:px-5">
-        {EVENT_TYPES.map(et => (
+        {EVENT_TYPES.map((et) => (
           <button
             type="button"
             key={et.label}
@@ -188,7 +213,6 @@ export default function Events() {
         ))}
       </div>
 
-      {/* Party packs */}
       <div className="mx-auto max-w-[1440px] border-t border-black/[0.08] px-8 py-[clamp(48px,6vw,80px)] max-[760px]:px-5">
         <span className="mb-4 block font-body text-[13px] font-bold leading-none tracking-[0.1em] text-muted uppercase">
           PARTY PACKS
@@ -197,7 +221,7 @@ export default function Events() {
           PICK YOUR PARTY PACK
         </h2>
         <div className="mb-5 grid grid-cols-3 gap-4 max-[1000px]:max-w-[480px] max-[1000px]:grid-cols-1 max-[1000px]:gap-3 max-[760px]:max-w-full">
-          {PACKS.map(pack => {
+          {PACKS.map((pack) => {
             const isSelected = selectedPack === pack.name
             return (
               <button
@@ -227,7 +251,7 @@ export default function Events() {
                   {pack.guests}
                 </div>
                 <ul className="m-0 flex list-disc flex-col gap-2 pl-[18px]">
-                  {pack.perks.map(perk => (
+                  {pack.perks.map((perk) => (
                     <li key={perk} className="font-body text-[15px] font-normal leading-[1.4] opacity-90">
                       {perk}
                     </li>
@@ -249,7 +273,6 @@ export default function Events() {
         </p>
       </div>
 
-      {/* Enquiry form */}
       <div id="enquiry-form" className="mx-auto max-w-[1440px] border-t border-black/[0.08] px-8 py-[clamp(48px,6vw,80px)] max-[760px]:px-5">
         <h2 className="m-0 mb-9 font-brand text-[clamp(28px,3.5vw,52px)] font-normal leading-none tracking-[-0.03em] text-ink uppercase">
           TELL US ABOUT YOUR PARTY
@@ -346,7 +369,7 @@ export default function Events() {
                   className={`${formInputClass} pr-11`}
                 >
                   <option value="">Select one…</option>
-                  {EVENT_TYPE_OPTIONS.map(opt => (
+                  {EVENT_TYPE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>
@@ -383,9 +406,8 @@ export default function Events() {
         )}
       </div>
 
-      {/* Photo grid */}
       <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-4 px-8 pt-0 pb-[clamp(48px,6vw,80px)] max-[760px]:gap-[10px] max-[760px]:px-5 max-[480px]:grid-cols-1">
-        {[0, 1, 2, 3].map(i => (
+        {[0, 1, 2, 3].map((i) => (
           <div
             className="group aspect-[4/3] overflow-hidden rounded-[16px] bg-card max-[760px]:rounded-[12px]"
             key={i}

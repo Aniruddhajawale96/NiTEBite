@@ -20,7 +20,7 @@ import Terms        from './pages/Terms'
 import Privacy      from './pages/Privacy'
 import NotFound     from './pages/NotFound'
 
-function PendingPage({ title }) {
+function PendingPage({ title }: { title: string }) {
   return (
     <main className="flex min-h-[60vh] flex-col items-center justify-center gap-5 px-8 py-[clamp(64px,8vw,112px)] text-center">
       <span className="font-body text-[14px] font-bold leading-none tracking-[0.1em] text-star uppercase">
@@ -42,7 +42,7 @@ function PendingPage({ title }) {
   )
 }
 
-function getNormalizedPath() {
+function getNormalizedPath(): string {
   return window.location.pathname.replace(/\/$/, '') || '/'
 }
 
@@ -52,9 +52,9 @@ function App() {
   useEffect(() => {
     const sync = () => setPath(getNormalizedPath())
 
-    const onClick = (e) => {
+    const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const anchor = e.target?.closest?.('a')
+      const anchor = (e.target as Element | null)?.closest?.('a')
       if (!anchor) return
       if (anchor.target && anchor.target !== '_self') return
       if (anchor.hasAttribute('download')) return
@@ -62,7 +62,7 @@ function App() {
       const rawHref = anchor.getAttribute('href')
       if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return
 
-      let url
+      let url: URL
       try {
         url = new URL(anchor.href, window.location.origin)
       } catch {
@@ -102,7 +102,7 @@ function App() {
   const isMenu = path === '/menu' || path.startsWith('/menu/')
   const menuSlug = path.startsWith('/menu/') ? path.slice('/menu/'.length) : null
 
-  let page
+  let page: React.ReactNode
   if      (path === '/')              page = <Home />
   else if (path === '/our-story')     page = <OurStory />
   else if (path === '/faq')           page = <FAQ />
@@ -127,4 +127,4 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root') as HTMLElement).render(<App />)

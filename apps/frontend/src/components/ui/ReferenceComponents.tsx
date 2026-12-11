@@ -1,13 +1,22 @@
 import React, { useState } from 'react'
 
-const NAV_VARIANTS = {
+type NavVariant = 'header' | 'footer' | 'uppercase'
+
+const NAV_VARIANTS: Record<NavVariant, string> = {
   header: 'text-[16px] leading-none font-semibold',
   footer: 'text-[18px] leading-[1.5] font-normal',
   uppercase: 'text-[20px] leading-[1.2] font-normal uppercase',
 }
 
+interface NavigationLinkProps {
+  href: string
+  children: React.ReactNode
+  variant?: NavVariant
+  className?: string
+}
+
 /** Reusable text link styles from the reference component set. */
-export function NavigationLink({ href, children, variant = 'header', className = '' }) {
+export function NavigationLink({ href, children, variant = 'header', className = '' }: NavigationLinkProps) {
   return (
     <a
       href={href}
@@ -20,7 +29,9 @@ export function NavigationLink({ href, children, variant = 'header', className =
   )
 }
 
-const ACTION_VARIANTS = {
+type ActionVariant = 'red' | 'outline' | 'hero' | 'hero-outline' | 'underlined' | 'cream-outline'
+
+const ACTION_VARIANTS: Record<ActionVariant, string> = {
   red: 'min-h-[52px] px-[26px] text-[17px] bg-nb-red border-nb-red text-cream hover:bg-ink hover:border-ink',
   outline: 'min-h-[52px] px-[26px] text-[17px] border-nb-red bg-transparent text-ink hover:bg-nb-red hover:text-cream',
   hero: 'min-h-[58px] px-[34px] text-[19px] bg-nb-red border-ink text-cream hover:bg-ink',
@@ -29,23 +40,35 @@ const ACTION_VARIANTS = {
   'cream-outline': 'min-h-[52px] px-[26px] text-[17px] border-cream bg-transparent text-cream hover:bg-cream hover:text-nb-red',
 }
 
-const ARROW_VARIANTS = {
+const ARROW_VARIANTS: Partial<Record<ActionVariant, string>> = {
   outline: 'text-nb-red group-hover:text-cream',
   'cream-outline': 'text-cream group-hover:text-nb-red',
 }
 
+interface ActionButtonProps {
+  children: React.ReactNode
+  href?: string
+  onClick?: React.MouseEventHandler<HTMLElement>
+  variant?: ActionVariant
+  arrow?: boolean
+  className?: string
+}
+
 /** A link when href is supplied; otherwise a real button. */
-export function ActionButton({ children, href, onClick, variant = 'red', arrow = true, className = '', ...rest }) {
-  const Tag = href ? 'a' : 'button'
-  return (
-    <Tag
-      {...(href ? { href } : { type: 'button' })}
-      {...rest}
-      onClick={onClick}
-      className={`group inline-flex cursor-pointer items-center justify-center gap-[10px] rounded-full border-2 font-body font-semibold leading-none whitespace-nowrap no-underline transition-[background-color,color,border-color,transform] duration-[180ms] ease-in-out active:scale-[0.97] focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-[3px] motion-reduce:transition-none ${
-        ACTION_VARIANTS[variant] || ACTION_VARIANTS.red
-      } ${className}`}
-    >
+export function ActionButton({
+  children,
+  href,
+  onClick,
+  variant = 'red',
+  arrow = true,
+  className = '',
+}: ActionButtonProps) {
+  const sharedClass = `group inline-flex cursor-pointer items-center justify-center gap-[10px] rounded-full border-2 font-body font-semibold leading-none whitespace-nowrap no-underline transition-[background-color,color,border-color,transform] duration-[180ms] ease-in-out active:scale-[0.97] focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-[3px] motion-reduce:transition-none ${
+    ACTION_VARIANTS[variant] || ACTION_VARIANTS.red
+  } ${className}`
+
+  const content = (
+    <>
       <span>{children}</span>
       {arrow && (
         <span
@@ -57,60 +80,111 @@ export function ActionButton({ children, href, onClick, variant = 'red', arrow =
           →
         </span>
       )}
-    </Tag>
+    </>
   )
-}
 
-export function RoundArrowButton({ href, onClick, label = 'Continue', className = '' }) {
-  const Tag = href ? 'a' : 'button'
+  if (href) {
+    return (
+      <a href={href} onClick={onClick} className={sharedClass}>
+        {content}
+      </a>
+    )
+  }
+
   return (
-    <Tag
-      {...(href ? { href } : { type: 'button' })}
-      onClick={onClick}
-      aria-label={label}
-      className={`group inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-0 bg-nb-red font-body text-[26px] font-semibold leading-none text-cream no-underline focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-[3px] ${className}`}
-    >
-      <span
-        aria-hidden="true"
-        className="transition-transform duration-[180ms] ease-in-out group-hover:translate-x-1 motion-reduce:transition-none"
-      >
-        →
-      </span>
-    </Tag>
+    <button type="button" onClick={onClick} className={sharedClass}>
+      {content}
+    </button>
   )
 }
 
-const STICKERS = {
+interface RoundArrowButtonProps {
+  href?: string
+  onClick?: React.MouseEventHandler<HTMLElement>
+  label?: string
+  className?: string
+}
+
+export function RoundArrowButton({ href, onClick, label = 'Continue', className = '' }: RoundArrowButtonProps) {
+  const sharedClass = `group inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-0 bg-nb-red font-body text-[26px] font-semibold leading-none text-cream no-underline focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-[3px] ${className}`
+  const icon = (
+    <span
+      aria-hidden="true"
+      className="transition-transform duration-[180ms] ease-in-out group-hover:translate-x-1 motion-reduce:transition-none"
+    >
+      →
+    </span>
+  )
+  if (href) {
+    return (
+      <a href={href} onClick={onClick} aria-label={label} className={sharedClass}>
+        {icon}
+      </a>
+    )
+  }
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className={sharedClass}>
+      {icon}
+    </button>
+  )
+}
+
+type StickerKind = 'numberOne' | 'new' | 'hot'
+
+const STICKERS: Record<StickerKind, { src: string; alt: string }> = {
   numberOne: { src: '/assets/sticker-number-one-transparent.png', alt: 'Number one' },
   new: { src: '/assets/sticker-new-transparent.png', alt: 'New' },
   hot: { src: '/assets/sticker-hot.png', alt: 'Hot' },
 }
 
-export function Sticker({ kind = 'new', className = '', alt, ...props }) {
+interface StickerProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+  kind?: StickerKind
+}
+
+export function Sticker({ kind = 'new', className = '', alt, ...props }: StickerProps) {
   const sticker = STICKERS[kind] || STICKERS.new
   return (
     <img
       src={sticker.src}
       alt={alt ?? sticker.alt}
-      draggable="false"
+      draggable={false}
       className={`block h-auto w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.18)] transition-transform duration-[250ms] ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-[1.08] hover:-rotate-4 motion-reduce:transition-none ${className}`}
       {...props}
     />
   )
 }
 
+interface ProductCardProps {
+  name: string
+  price?: string
+  image?: string | null
+  imageAlt?: string
+  badge?: string
+  href?: string
+  onClick?: () => void
+  className?: string
+  children?: React.ReactNode
+}
+
 /** Image card can be linked, clickable, or displayed as a non-interactive preview. */
-export function ProductCard({ name, price, image, imageAlt, badge, href, onClick, className = '', children }) {
-  const Tag = href ? 'a' : 'article'
+export function ProductCard({
+  name,
+  price,
+  image,
+  imageAlt,
+  badge,
+  href,
+  onClick,
+  className = '',
+  children,
+}: ProductCardProps) {
   const interactive = Boolean(href || onClick)
-  return (
-    <Tag
-      {...(href ? { href } : {})}
-      {...(onClick ? { onClick, role: 'button', tabIndex: 0, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e) } } } : {})}
-      className={`group relative flex min-w-0 flex-col rounded-[14px] bg-card px-[18px] pt-[22px] pb-5 text-center text-ink-pure no-underline transition-[transform,box-shadow] duration-200 ease-in-out motion-reduce:transition-none ${
-        interactive ? 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_10px_22px_rgba(0,0,0,0.1)]' : ''
-      } ${className}`}
-    >
+  const sharedClass = `group relative flex min-w-0 flex-col rounded-[14px] bg-card px-[18px] pt-[22px] pb-5 text-center text-ink-pure no-underline transition-[transform,box-shadow] duration-200 ease-in-out motion-reduce:transition-none ${
+    interactive ? 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_10px_22px_rgba(0,0,0,0.1)]' : ''
+  } ${className}`
+
+  const inner = (
+    <>
       {badge && (
         <span className="absolute top-[14px] left-[14px] z-[1] rounded-full bg-nb-red px-[10px] py-[7px] font-body text-[12px] font-bold leading-none text-cream">
           {badge}
@@ -137,18 +211,59 @@ export function ProductCard({ name, price, image, imageAlt, badge, href, onClick
         )}
       </div>
       {children}
-    </Tag>
+    </>
+  )
+
+  if (href) {
+    return (
+      <a href={href} className={sharedClass}>
+        {inner}
+      </a>
+    )
+  }
+
+  return (
+    <article
+      {...(onClick
+        ? {
+            onClick,
+            role: 'button',
+            tabIndex: 0,
+            onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onClick()
+              }
+            },
+          }
+        : {})}
+      className={sharedClass}
+    >
+      {inner}
+    </article>
   )
 }
 
-const POLAROID_POS_CLASSES = {
+const POLAROID_POS_CLASSES: Record<number, string> = {
   0: 'z-[3] -rotate-[3deg] group-hover:-rotate-[1deg] group-hover:-translate-y-[6px]',
   1: 'z-[2] rotate-[5deg] translate-x-[4%] translate-y-[1%]',
   2: 'z-[1] -rotate-[8deg] -translate-x-[5%] translate-y-[3%]',
 }
 
+interface PhotoItem {
+  src: string
+  alt?: string
+  caption?: string
+}
+
+interface PhotoStackProps {
+  photos?: PhotoItem[]
+  hint?: string
+  className?: string
+}
+
 /** Click or use the dot controls to shuffle a stack of up to three photos. */
-export function PhotoStack({ photos = [], hint = 'click for more ↻', className = '' }) {
+export function PhotoStack({ photos = [], hint = 'click for more ↻', className = '' }: PhotoStackProps) {
   const pics = photos.slice(0, 3)
   const [active, setActive] = useState(0)
   if (!pics.length) return null
@@ -217,14 +332,19 @@ export function PhotoStack({ photos = [], hint = 'click for more ↻', className
   )
 }
 
+interface PhotoTileProps {
+  image: string
+  alt?: string
+  label?: string
+  href?: string
+  className?: string
+}
+
 /** Reusable rounded image banner from the reference. */
-export function PhotoTile({ image, alt = '', label, href, className = '' }) {
-  const Tag = href ? 'a' : 'div'
-  return (
-    <Tag
-      {...(href ? { href } : {})}
-      className={`group relative block aspect-[2.03/1] w-full overflow-hidden rounded-[16px] text-white no-underline after:absolute after:inset-0 after:bg-[#0003] after:content-[''] ${className}`}
-    >
+export function PhotoTile({ image, alt = '', label, href, className = '' }: PhotoTileProps) {
+  const sharedClass = `group relative block aspect-[2.03/1] w-full overflow-hidden rounded-[16px] text-white no-underline after:absolute after:inset-0 after:bg-[#0003] after:content-[''] ${className}`
+  const inner = (
+    <>
       <img
         src={image}
         alt={alt}
@@ -236,6 +356,14 @@ export function PhotoTile({ image, alt = '', label, href, className = '' }) {
           {label}
         </span>
       )}
-    </Tag>
+    </>
   )
+  if (href) {
+    return (
+      <a href={href} className={sharedClass}>
+        {inner}
+      </a>
+    )
+  }
+  return <div className={sharedClass}>{inner}</div>
 }

@@ -1,9 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ProductCard } from '../components/ui/ReferenceComponents'
 import { AddToCartControl, ProductModal } from '../components/ui/ReactiveCartUI'
-import { CATEGORIES, findItemBySlug, toSlug } from '../data/menu'
+import {
+  CATEGORIES,
+  findItemBySlug,
+  toSlug,
+  type FlattenedMenuItem,
+} from '../data/menu'
 
-const QUICK_FILTERS = [
+type QuickFilterId = 'all' | 'bestseller' | 'spicy' | 'maggi' | 'fries'
+
+const QUICK_FILTERS: ReadonlyArray<{ id: QuickFilterId; label: string }> = [
   { id: 'all', label: 'ALL ITEMS' },
   { id: 'bestseller', label: '★ BESTSELLERS' },
   { id: 'spicy', label: '🌶 SPICY' },
@@ -11,11 +18,20 @@ const QUICK_FILTERS = [
   { id: 'fries', label: 'CRISPY FRIES' },
 ]
 
-export default function Menu({ initialSlug = null }) {
-  const [activeCategory, setActiveCategory] = useState(CATEGORIES[0].id)
-  const [quickFilter, setQuickFilter] = useState('all')
-  const [search, setSearch] = useState('')
-  const [inspectedItem, setInspectedItem] = useState(() => (initialSlug ? findItemBySlug(initialSlug) : null))
+interface FilteredCategory {
+  id: string
+  label: string
+  group: 'maggi' | 'fries'
+  items: FlattenedMenuItem[]
+}
+
+export default function Menu({ initialSlug = null }: { initialSlug?: string | null }) {
+  const [activeCategory, setActiveCategory] = useState<string>(CATEGORIES[0].id)
+  const [quickFilter, setQuickFilter] = useState<QuickFilterId>('all')
+  const [search, setSearch] = useState<string>('')
+  const [inspectedItem, setInspectedItem] = useState<FlattenedMenuItem | null>(() =>
+    initialSlug ? findItemBySlug(initialSlug) : null
+  )
 
   useEffect(() => {
     if (initialSlug) {
@@ -40,21 +56,21 @@ export default function Menu({ initialSlug = null }) {
   }, [])
 
   // Filter categories by quickFilter & search query
-  const filteredCategories = useMemo(() => {
+  const filteredCategories = useMemo<FilteredCategory[]>(() => {
     const q = search.trim().toLowerCase()
-    return CATEGORIES.map(cat => {
+    return CATEGORIES.map((cat): FilteredCategory | null => {
       if (quickFilter === 'maggi' && cat.group !== 'maggi') return null
       if (quickFilter === 'fries' && cat.group !== 'fries') return null
 
-      const items = cat.items
-        .map(item => ({
+      const items: FlattenedMenuItem[] = cat.items
+        .map((item) => ({
           ...item,
           slug: toSlug(item.name),
           categoryId: cat.id,
           categoryLabel: cat.label,
           group: cat.group,
         }))
-        .filter(item => {
+        .filter((item) => {
           if (quickFilter === 'bestseller' && !item.bestseller) return false
           if (quickFilter === 'spicy' && !item.spicy) return false
           if (q) {
@@ -64,8 +80,8 @@ export default function Menu({ initialSlug = null }) {
           return true
         })
 
-      return items.length ? { ...cat, items } : null
-    }).filter(Boolean)
+      return items.length ? { id: cat.id, label: cat.label, group: cat.group, items } : null
+    }).filter((cat): cat is FilteredCategory => cat !== null)
   }, [quickFilter, search])
 
   // Scroll-spy for visible category pills
@@ -94,7 +110,7 @@ export default function Menu({ initialSlug = null }) {
     }
   }, [filteredCategories])
 
-  const scrollTo = (id) => {
+  const scrollTo = (id: string) => {
     setActiveCategory(id)
     const el = document.getElementById('menu-' + id)
     if (el) {
@@ -140,7 +156,7 @@ export default function Menu({ initialSlug = null }) {
           {/* Search + quick tags */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
-              {QUICK_FILTERS.map(qf => {
+              {QUICK_FILTERS.map((qf) => {
                 const isActive = quickFilter === qf.id
                 return (
                   <button
@@ -164,7 +180,7 @@ export default function Menu({ initialSlug = null }) {
               <input
                 type="search"
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search Maggi, fries, cheese..."
                 aria-label="Search menu items"
                 className="h-[38px] w-full rounded-full border-[1.5px] border-black/15 bg-white pr-9 pl-4 font-body text-[14px] text-ink outline-none transition-colors duration-150 placeholder:text-muted focus:border-ink"
@@ -186,7 +202,7 @@ export default function Menu({ initialSlug = null }) {
           {filteredCategories.length > 0 && (
             <nav aria-label="Menu categories">
               <div className="flex gap-[10px] overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                {filteredCategories.map(cat => (
+                {filteredCategories.map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => scrollTo(cat.id)}
@@ -216,14 +232,17 @@ export default function Menu({ initialSlug = null }) {
             </p>
             <button
               type="button"
-              onClick={() => { setQuickFilter('all'); setSearch('') }}
+              onClick={() => {
+                setQuickFilter('all')
+                setSearch('')
+              }}
               className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border-0 bg-nb-red px-6 font-body text-[15px] font-semibold text-cream hover:bg-ink"
             >
               SHOW ALL ITEMS
             </button>
           </div>
         ) : (
-          filteredCategories.map(cat => (
+          filteredCategories.map((cat) => (
             <section
               key={cat.id}
               id={'menu-' + cat.id}
@@ -239,7 +258,7 @@ export default function Menu({ initialSlug = null }) {
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[480px]:grid-cols-2 max-[480px]:gap-[10px]">
-                {cat.items.map(item => (
+                {cat.items.map((item) => (
                   <ProductCard
                     key={item.slug}
                     name={item.name.toUpperCase()}

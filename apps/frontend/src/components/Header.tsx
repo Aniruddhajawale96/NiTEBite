@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../context/CartContext'
 
-const NAV = [
+const NAV: ReadonlyArray<readonly [string, string]> = [
   ['HOME', '/'],
   ['MENU', '/menu'],
   ['OUR STORY', '/our-story'],
@@ -9,8 +9,7 @@ const NAV = [
   ['CONTACT', '/contact'],
 ]
 
-/* Animated hamburger that morphs into an X */
-function Burger({ open }) {
+function Burger({ open }: { open: boolean }) {
   const groupMotion =
     'origin-center [transform-box:fill-box] transition-[transform,opacity] duration-[280ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none'
 
@@ -33,7 +32,6 @@ function Burger({ open }) {
   )
 }
 
-/* Full-width SVG wordmark (extracted from Framer source) */
 function LogoSVG() {
   return (
     <svg viewBox="0 0 877 187.24" role="img" aria-label="Nightbite" className="block h-auto w-full">
@@ -52,7 +50,7 @@ function LogoSVG() {
   )
 }
 
-function CartPill({ count, bump }) {
+function CartPill({ count, bump }: { count: number; bump: boolean }) {
   return (
     <a
       href="/cart"
@@ -86,13 +84,12 @@ function CartPill({ count, bump }) {
 const orderPillClass =
   'group inline-flex min-h-[44px] items-center gap-3 rounded-full bg-nb-red px-[22px] py-[14px] font-body text-[16px] font-semibold leading-none whitespace-nowrap text-cream no-underline transition-[background-color,transform] duration-[160ms] ease-out cursor-pointer [-webkit-tap-highlight-color:transparent] hover:bg-ink active:scale-[0.97]'
 
-export default function Header({ currentPath = '/' }) {
+export default function Header({ currentPath = '/' }: { currentPath?: string }) {
   const [open, setOpen] = useState(false)
   const { count } = useCart()
   const [bump, setBump] = useState(false)
   const prevCountRef = useRef(count)
 
-  // Pulse cart pill whenever item count increases
   useEffect(() => {
     if (count > prevCountRef.current) {
       setBump(true)
@@ -103,11 +100,12 @@ export default function Header({ currentPath = '/' }) {
     prevCountRef.current = count
   }, [count])
 
-  // Lock body scroll & handle Escape when drawer open
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
     if (!open) return () => { document.body.style.overflow = '' }
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
@@ -115,14 +113,13 @@ export default function Header({ currentPath = '/' }) {
     }
   }, [open])
 
-  const isActive = (href) =>
+  const isActive = (href: string) =>
     href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(href + '/')
 
   return (
     <>
       <div className="@container sticky top-0 z-[900] w-full border-b border-black/[0.06] bg-cream/95 text-ink backdrop-blur-[6px]">
         <header className="grid min-h-[84px] w-full flex-1 grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-[16px] @max-[960px]:min-h-[70px] @max-[960px]:grid-cols-[auto_1fr_auto] @max-[960px]:gap-3 @max-[960px]:px-5 @max-[960px]:py-3 @max-[520px]:px-[14px] @max-[520px]:py-[10px]">
-          {/* Desktop nav */}
           <nav className="flex items-center gap-[26px] @max-[960px]:hidden" aria-label="Primary">
             {NAV.map(([label, href]) => {
               const active = isActive(href)
@@ -141,7 +138,6 @@ export default function Header({ currentPath = '/' }) {
             })}
           </nav>
 
-          {/* Centre logo */}
           <a
             href="/"
             aria-label="Nightbite"
@@ -150,7 +146,6 @@ export default function Header({ currentPath = '/' }) {
             <LogoSVG />
           </a>
 
-          {/* Right: cart pill + order CTA + burger */}
           <div className="flex items-center justify-end gap-3 @max-[960px]:col-start-3">
             <CartPill count={count} bump={bump} />
             <a href="/menu" className={`${orderPillClass} @max-[960px]:hidden`}>
@@ -161,7 +156,7 @@ export default function Header({ currentPath = '/' }) {
               type="button"
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
-              onClick={() => setOpen(o => !o)}
+              onClick={() => setOpen((o) => !o)}
               className="hidden h-12 w-12 cursor-pointer items-center justify-center border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] @max-[960px]:inline-flex"
             >
               <Burger open={open} />
@@ -170,7 +165,6 @@ export default function Header({ currentPath = '/' }) {
         </header>
       </div>
 
-      {/* Drawer overlay */}
       <div
         onClick={() => setOpen(false)}
         aria-hidden="true"
@@ -179,7 +173,6 @@ export default function Header({ currentPath = '/' }) {
         }`}
       />
 
-      {/* Slide-in drawer */}
       <nav
         aria-label="Mobile navigation"
         aria-hidden={!open}

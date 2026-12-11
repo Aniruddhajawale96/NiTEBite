@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { BESTSELLERS } from '../data/menu'
+import React, { useEffect, useRef, useState } from 'react'
+import { BESTSELLERS, type FlattenedMenuItem } from '../data/menu'
 import { ProductCard } from '../components/ui/ReferenceComponents'
 import { AddToCartControl, ProductModal } from '../components/ui/ReactiveCartUI'
 
-/* ─── REUSABLE SCROLL REVEAL HOOK ────────────────────────────────── */
-function useInView(threshold = 0.15) {
-  const ref = useRef(null)
+function useInView(threshold = 0.15): [React.RefObject<HTMLDivElement>, boolean] {
+  const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   useEffect(() => {
     const el = ref.current
@@ -29,10 +28,9 @@ function useInView(threshold = 0.15) {
   return [ref, visible]
 }
 
-/* ─── 1. HERO ─────────────────────────────────────────────────────── */
 const TICKER = ['CLASSIC MAGGI', 'CHEESE MAGGI', 'SPICY MAGGI', 'LOADED FRIES', 'PERI PERI FRIES', 'COLD DRINKS']
 
-function TickerGroup({ items }) {
+function TickerGroup({ items }: { items: string[] }) {
   return (
     <div className="flex items-center" aria-hidden="true">
       {items.map((t, i) => (
@@ -48,12 +46,11 @@ function TickerGroup({ items }) {
 }
 
 function Hero() {
-  const heroRef = useRef(null)
-  const titleRef = useRef(null)
+  const heroRef = useRef<HTMLElement | null>(null)
+  const titleRef = useRef<HTMLHeadingElement | null>(null)
   const [isFit, setIsFit] = useState(false)
-  const [activeSticker, setActiveSticker] = useState(null)
+  const [activeSticker, setActiveSticker] = useState<string | null>(null)
 
-  /* Fluid-fit headline: scale font-size so words exactly fill container */
   useEffect(() => {
     const el = titleRef.current
     if (!el) return
@@ -73,18 +70,17 @@ function Hero() {
     fit()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
     ro?.observe(el)
-    document.fonts?.ready?.then(fit)
+    void document.fonts?.ready?.then(fit)
     return () => ro?.disconnect()
   }, [])
 
-  /* Smooth mouse-driven parallax for dishes and stickers */
   useEffect(() => {
     const root = heroRef.current
     if (!root || typeof window === 'undefined') return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     if (window.matchMedia?.('(hover: none)').matches) return
 
-    const layers = Array.from(root.querySelectorAll('[data-depth]'))
+    const layers = Array.from(root.querySelectorAll<HTMLElement>('[data-depth]'))
     let tx = 0
     let ty = 0
     let x = 0
@@ -101,7 +97,7 @@ function Hero() {
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0
     }
 
-    const onMove = (e) => {
+    const onMove = (e: MouseEvent) => {
       tx = (e.clientX / window.innerWidth) * 2 - 1
       ty = (e.clientY / window.innerHeight) * 2 - 1
       if (!raf) raf = requestAnimationFrame(tick)
@@ -122,9 +118,9 @@ function Hero() {
     }
   }, [])
 
-  const triggerStickerPop = (id) => {
+  const triggerStickerPop = (id: string) => {
     setActiveSticker(id)
-    setTimeout(() => setActiveSticker(prev => (prev === id ? null : prev)), 420)
+    setTimeout(() => setActiveSticker((prev) => (prev === id ? null : prev)), 420)
   }
 
   const heroBtnBase =
@@ -136,7 +132,6 @@ function Hero() {
       className="@container relative flex w-full flex-col overflow-hidden bg-cream font-body text-ink"
       aria-label="Hero"
     >
-      {/* Film-grain overlay */}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[4] h-full w-full opacity-10 mix-blend-multiply"
@@ -161,7 +156,6 @@ function Hero() {
         </h1>
 
         <div className="relative flex flex-1 flex-col justify-end @max-[809px]:contents">
-          {/* Copy + CTAs */}
           <div className="absolute top-[clamp(20px,2.4cqw,40px)] left-0 z-[5] flex w-[min(28%,390px)] flex-col gap-7 animate-hs-up [animation-delay:0.25s] motion-reduce:animate-none @max-[900px]:relative @max-[900px]:top-auto @max-[900px]:w-auto @max-[900px]:gap-5 @max-[900px]:pt-7 @max-[809px]:order-1 @max-[809px]:pt-5">
             <p className="m-0 text-[clamp(18px,1.7cqw,28px)] font-medium leading-[1.25]">
               Hot Maggi, crispy fries, bold flavors. No shortcuts.
@@ -176,20 +170,17 @@ function Hero() {
             </div>
           </div>
 
-          {/* Food Art Cluster: Maggi bowl (center-left) + Crispy Cheese Fries (right) + Stickers */}
           <div className="relative z-[2] -mr-8 mt-2 w-[84%] self-end @max-[900px]:mt-2 @max-[900px]:-mx-5 @max-[900px]:w-auto @max-[900px]:self-stretch @max-[809px]:order-[-1] @max-[809px]:-mx-5 @max-[809px]:mt-0 @max-[809px]:mb-1">
-            {/* Maggi Bowl */}
             <div data-depth="7" className="relative z-[2] w-[78%] will-change-transform @max-[900px]:w-[74%] @max-[600px]:w-[78%]">
               <img
                 src="/assets/maggie.png"
                 alt="A red bowl of Nitebite Maggi with a fork lifting noodles high"
                 fetchPriority="high"
-                draggable="false"
+                draggable={false}
                 className="block h-auto w-full select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.16)] transition-transform duration-300 ease-out hover:scale-[1.02] animate-hs-burger motion-reduce:animate-none"
               />
             </div>
 
-            {/* French Fries */}
             <div
               data-depth="13"
               className="absolute right-[1%] bottom-[2%] z-[3] w-[52%] will-change-transform @max-[900px]:right-0 @max-[900px]:bottom-[1%] @max-[900px]:w-[50%] @max-[600px]:w-[52%]"
@@ -198,12 +189,11 @@ function Hero() {
                 src="/assets/fries.webp"
                 alt="A red tray of Nitebite crispy cheese-loaded french fries"
                 fetchPriority="high"
-                draggable="false"
+                draggable={false}
                 className="block h-auto w-full select-none drop-shadow-[0_16px_24px_rgba(0,0,0,0.18)] transition-transform duration-300 ease-out hover:scale-[1.03] animate-hs-burger [animation-delay:0.18s] motion-reduce:animate-none"
               />
             </div>
 
-            {/* Stickers */}
             <button
               type="button"
               onClick={() => triggerStickerPop('one')}
@@ -218,7 +208,7 @@ function Hero() {
                     <img
                       src="/assets/sticker-number-one-transparent.png"
                       alt="#1 bestseller"
-                      draggable="false"
+                      draggable={false}
                       className="block h-auto w-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.2)]"
                     />
                   </div>
@@ -240,7 +230,7 @@ function Hero() {
                     <img
                       src="/assets/sticker-new-transparent.png"
                       alt="New"
-                      draggable="false"
+                      draggable={false}
                       className="block h-auto w-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.2)]"
                     />
                   </div>
@@ -262,7 +252,7 @@ function Hero() {
                     <img
                       src="/assets/sticker-hot.png"
                       alt="Hot"
-                      draggable="false"
+                      draggable={false}
                       className="block h-auto w-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.2)]"
                     />
                   </div>
@@ -273,7 +263,6 @@ function Hero() {
         </div>
       </div>
 
-      {/* Red scrolling ticker (pauses on hover) */}
       <div
         className="group relative z-[6] -mt-[2.5cqw] overflow-hidden bg-nb-red py-4 text-cream @max-[900px]:-mt-[5cqw] @max-[900px]:py-[14px] @max-[809px]:mt-8"
         role="marquee"
@@ -288,7 +277,6 @@ function Hero() {
   )
 }
 
-/* ─── 2. MANIFESTO ───────────────────────────────────────────────── */
 const MARQUEE_WORDS = ['MASALA MAGGI', 'CHEESY BOWLS', 'CRISPY FRIES', 'COLD DRINKS', 'SNACKS']
 const BADGES = [
   { label: 'MAGGI',  href: '/menu#classic-maggi', bg: '#da0711', fg: '#faf3e6', fgClass: 'text-cream', rotate: '-rotate-[10deg]', pos: 'left-[-21%] top-[-24%]', floatClass: '[animation-duration:4.4s] [animation-delay:0s]' },
@@ -297,7 +285,19 @@ const BADGES = [
   { label: 'SPICY',  href: '/menu#spicy-maggi',   bg: '#111',    fg: '#faf3e6', fgClass: 'text-cream', rotate: '-rotate-[9deg]',  pos: 'left-[106%] top-[68%]',  floatClass: '[animation-duration:4.4s] [animation-delay:-2.7s]' },
 ]
 
-function Blob({ label, bg, fg, fgClass, popped }) {
+function Blob({
+  label,
+  bg,
+  fg,
+  fgClass,
+  popped,
+}: {
+  label: string
+  bg: string
+  fg: string
+  fgClass: string
+  popped: boolean
+}) {
   return (
     <div
       className={`@container relative block cursor-pointer transition-transform duration-[250ms] ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-[1.14] hover:-rotate-[6deg] active:scale-[0.95] ${
@@ -323,7 +323,7 @@ function Blob({ label, bg, fg, fgClass, popped }) {
 
 function Manifesto() {
   const [sectionRef, visible] = useInView(0.2)
-  const [poppedBadge, setPoppedBadge] = useState(null)
+  const [poppedBadge, setPoppedBadge] = useState<string | null>(null)
 
   return (
     <section
@@ -331,10 +331,9 @@ function Manifesto() {
       aria-label="Our manifesto"
       className="@container relative w-full overflow-hidden bg-cream pt-[clamp(56px,7cqw,112px)] pb-[clamp(72px,8cqw,128px)] font-body"
     >
-      {/* Scrolling marquee (pauses on hover) */}
       <div className="group mb-[clamp(56px,6cqw,96px)] overflow-hidden whitespace-nowrap" aria-label={MARQUEE_WORDS.join(', ')}>
         <div className="inline-flex items-center animate-ms-scroll group-hover:[animation-play-state:paused] motion-reduce:animate-none" aria-hidden="true">
-          {[0, 1, 2, 3].map(i => (
+          {[0, 1, 2, 3].map((i) => (
             <span key={i}>
               {MARQUEE_WORDS.map((w, j) => (
                 <React.Fragment key={j}>
@@ -351,10 +350,9 @@ function Manifesto() {
         </div>
       </div>
 
-      {/* Quote + floating interactive badges */}
       <div className="relative mx-auto w-[min(68%,980px)] @max-[1000px]:mx-5 @max-[1000px]:w-auto">
         <div className="pointer-events-none absolute inset-0 @max-[1000px]:static @max-[1000px]:mb-7 @max-[1000px]:flex @max-[1000px]:flex-wrap @max-[1000px]:justify-center @max-[1000px]:gap-x-[10px] @max-[1000px]:gap-y-1">
-          {BADGES.map(b => (
+          {BADGES.map((b) => (
             <a
               key={b.label}
               href={b.href}
@@ -414,30 +412,30 @@ function Manifesto() {
   )
 }
 
-/* ─── 3. RECEIPT STORY ──────────────────────────────────────────── */
 const PHOTOS = [
   { src: '/assets/reference/friends-sharing.png',      alt: 'Friends sharing a meal', caption: 'good food, great company' },
   { src: '/assets/reference/maggi-fries.png',          alt: 'Maggi and crispy fries',  caption: 'extra cheese, please' },
   { src: '/assets/reference/classic-masala-maggi.png', alt: 'Classic Masala Maggi',    caption: 'loaded with the good stuff' },
 ]
 const INITIAL_RECEIPT_LINES = [
-  { qty: '1x', label: 'GOOD FOOD',       mark: '✓', checked: true },
-  { qty: '1x', label: 'BOLD FLAVORS',    mark: '✓', checked: true },
-  { qty: '1x', label: 'PEOPLE YOU LOVE', mark: '✓', checked: true },
-  { qty: '0x', label: 'SHORTCUTS',       mark: '—', zero: true, checked: false },
+  { qty: '1x', label: 'GOOD FOOD',       mark: '✓', zero: false },
+  { qty: '1x', label: 'BOLD FLAVORS',    mark: '✓', zero: false },
+  { qty: '1x', label: 'PEOPLE YOU LOVE', mark: '✓', zero: false },
+  { qty: '0x', label: 'SHORTCUTS',       mark: '—', zero: true },
 ]
 
-const RS_POL_POS = {
+const RS_POL_POS: Record<number, string> = {
   0: 'z-[3] -rotate-[3deg] group-hover:-rotate-[1deg] group-hover:-translate-y-[6px]',
   1: 'z-[2] rotate-[5deg] translate-x-[4%] translate-y-[1%]',
   2: 'z-[1] -rotate-[8deg] -translate-x-[5%] translate-y-[3%]',
 }
 
-function Barcode({ seed }) {
+function Barcode({ seed }: { seed: string }) {
   let h = 0
   for (let i = 0; i < seed.length; i++) h = ((h * 31) + seed.charCodeAt(i)) >>> 0
-  const bars = []
-  let x = 0, hh = h
+  const bars: React.ReactNode[] = []
+  let x = 0
+  let hh = h
   for (let i = 0; x < 300; i++) {
     hh = ((hh * 1103515245) + 12345) >>> 0
     const w = 1 + ((hh >> 8) % 4)
@@ -451,9 +449,9 @@ function Barcode({ seed }) {
 function ReceiptStory() {
   const [order, setOrder] = useState([0, 1, 2])
   const [printPct, setPrintPct] = useState(0)
-  const [now, setNow] = useState(null)
-  const rootRef = useRef(null)
-  const receiptRef = useRef(null)
+  const [now, setNow] = useState<Date | null>(null)
+  const rootRef = useRef<HTMLElement | null>(null)
+  const receiptRef = useRef<HTMLDivElement | null>(null)
   const [receiptH, setReceiptH] = useState(0)
 
   useEffect(() => {
@@ -472,11 +470,13 @@ function ReceiptStory() {
     return () => ro?.disconnect()
   }, [])
 
-  /* Scroll-driven print animation */
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setPrintPct(1); return }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setPrintPct(1)
+      return
+    }
     let raf = 0
     const update = () => {
       raf = 0
@@ -485,19 +485,21 @@ function ReceiptStory() {
       const v = (vh * 0.9 - r.top) / (vh * 0.55)
       setPrintPct(Math.max(0, Math.min(1, v)))
     }
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const shuffle = () => setOrder(o => [...o.slice(1), o[0]])
-  const goTo = (idx) => setOrder(o => [idx, ...o.filter(x => x !== idx)])
+  const shuffle = () => setOrder((o) => [...o.slice(1), o[0]])
+  const goTo = (idx: number) => setOrder((o) => [idx, ...o.filter((x) => x !== idx)])
 
   const reprint = () => {
     setPrintPct(0)
     const start = performance.now()
-    const step = (t) => {
+    const step = (t: number) => {
       const v = Math.min(1, (t - start) / 1400)
       setPrintPct(1 - Math.pow(1 - v, 3))
       if (v < 1) requestAnimationFrame(step)
@@ -516,7 +518,6 @@ function ReceiptStory() {
       className="@container relative w-full overflow-hidden bg-cream font-body [--gutter:24px] [--pad:32px] [--pscale:1.05] [--pspan:4] @max-[1100px]:[--pspan:5]"
     >
       <div className="grid grid-cols-12 items-start gap-x-[var(--gutter)] gap-y-0 px-[var(--pad)] py-28 [--col:calc((100cqw-2*var(--pad)-11*var(--gutter))/12)] @max-[900px]:grid-cols-4 @max-[900px]:gap-y-[72px] @max-[900px]:px-5 @max-[900px]:pt-[72px] @max-[900px]:pb-20">
-        {/* Polaroid stack */}
         <div className="col-span-6 col-start-1 flex flex-col items-center self-center pt-8 pb-6 @max-[900px]:col-span-full @max-[900px]:pt-4 @max-[900px]:pb-0">
           <button
             type="button"
@@ -539,7 +540,7 @@ function ReceiptStory() {
                     src={ph.src}
                     alt={ph.alt}
                     loading="lazy"
-                    draggable="false"
+                    draggable={false}
                     className="pointer-events-none block h-full w-full select-none object-cover"
                   />
                   {ph.caption && (
@@ -579,7 +580,6 @@ function ReceiptStory() {
           </div>
         </div>
 
-        {/* Right side: title + printer + body + actions */}
         <div className="col-span-6 col-start-7 grid grid-cols-6 content-start gap-x-[var(--gutter)] gap-y-8 @max-[900px]:col-span-full @max-[900px]:col-start-auto @max-[900px]:grid-cols-4">
           <h2 className="col-span-full m-0 font-brand text-[clamp(36px,4.4cqw,72px)] font-normal leading-none tracking-[-0.03em] text-ink">
             MADE TO BE <em className="not-italic text-nb-red">SHARED</em>
@@ -676,8 +676,7 @@ function ReceiptStory() {
   )
 }
 
-/* ─── 4. BESTSELLERS ──────────────────────────────────────────── */
-function Bestsellers({ onInspect }) {
+function Bestsellers({ onInspect }: { onInspect: (item: FlattenedMenuItem) => void }) {
   const [sectionRef, visible] = useInView(0.12)
 
   return (
@@ -735,7 +734,6 @@ function Bestsellers({ onInspect }) {
   )
 }
 
-/* ─── 5. PAGE TILES ──────────────────────────────────────────── */
 const pageTileClass =
   "group relative block h-[450px] min-w-[280px] overflow-hidden rounded-[16px] text-white no-underline after:absolute after:inset-0 after:bg-black/35 after:transition-[background-color] after:duration-300 after:ease-in-out after:content-[''] hover:after:bg-black/20 max-[760px]:h-[280px] max-[760px]:rounded-[12px] max-[480px]:h-[220px]"
 const pageTileLabelClass =
@@ -773,9 +771,8 @@ function PageTiles() {
   )
 }
 
-/* ─── HOME PAGE ──────────────────────────────────────────────── */
 export default function Home() {
-  const [inspectedItem, setInspectedItem] = useState(null)
+  const [inspectedItem, setInspectedItem] = useState<FlattenedMenuItem | null>(null)
 
   return (
     <>

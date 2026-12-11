@@ -1,4 +1,3 @@
-import React from 'react'
 import { ActionButton } from '../components/ui/ReferenceComponents'
 
 const REF = '/assets/reference/'
@@ -11,7 +10,6 @@ const cardLabelClass = 'mb-1 font-body text-[12px] font-semibold leading-none tr
 export default function Contact() {
   return (
     <main className="bg-cream pb-[clamp(64px,8vw,112px)]">
-      {/* Hero */}
       <div className="mx-auto max-w-[1440px] px-8 pt-[clamp(64px,8vw,112px)] pb-12 text-center max-[760px]:px-5">
         <span className="mb-5 block font-body text-[15px] font-bold leading-none tracking-[0.1em] text-mustard uppercase">
           CONTACT
@@ -25,7 +23,6 @@ export default function Contact() {
         </p>
       </div>
 
-      {/* Info cards */}
       <div className="mx-auto grid max-w-[1440px] grid-cols-3 gap-4 px-8 pt-0 pb-12 max-[760px]:grid-cols-1 max-[760px]:px-5">
         <div className={cardClass}>
           <h2 className={cardHeadingClass}>VISIT US</h2>
@@ -67,7 +64,6 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* Photo */}
       <div className="mx-auto max-w-[1440px] px-8 pt-0 pb-12 max-[760px]:px-5">
         <div className="h-[400px] overflow-hidden rounded-[16px] bg-card max-[760px]:h-[260px] max-[760px]:rounded-[12px]">
           <img
@@ -79,7 +75,6 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* CTA Banner */}
       <div className="mx-auto max-w-[1440px] px-8 max-[760px]:px-5">
         <div className="flex flex-col items-center gap-5 rounded-[20px] bg-nb-red px-[clamp(32px,5vw,80px)] py-[clamp(40px,6vw,80px)] text-center max-[760px]:rounded-[16px] max-[760px]:px-6 max-[760px]:py-9">
           <span className="font-body text-[13px] font-bold leading-none tracking-[0.12em] text-cream uppercase opacity-80">

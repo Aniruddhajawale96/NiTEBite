@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { ActionButton } from '../components/ui/ReferenceComponents'
 
-const QUESTIONS = [
+const QUESTIONS: ReadonlyArray<readonly [string, string]> = [
   [
     'Do you have vegetarian options?',
     'We offer a full range of vegetarian Maggi bowls — Classic Masala, Cheese, Corn, Paneer and more. Everything on the Maggi menu is vegetarian.',

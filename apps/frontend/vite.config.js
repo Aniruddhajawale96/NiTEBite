@@ -142,6 +142,11 @@ export default defineConfig(({ mode }) => {
           ws: true,
           changeOrigin: true,
         },
+        // Uploaded menu & category images served by FastAPI backend
+        '/uploads': {
+          target: backendHttp,
+          changeOrigin: true,
+        },
       },
     },
 

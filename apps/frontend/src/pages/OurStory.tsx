@@ -1,8 +1,20 @@
-import React from 'react'
-
 const REF = '/assets/reference/'
 
-const BADGES = [
+interface StoryBadge {
+  label: string
+  badgeClass: string
+  pos: string
+}
+
+interface StoryChapter {
+  num: string
+  heading: string
+  body: string
+  image: string
+  alt: string
+}
+
+const BADGES: StoryBadge[] = [
   {
     label: 'MAGGI',
     badgeClass: 'bg-nb-red text-cream',
@@ -25,7 +37,7 @@ const BADGES = [
   },
 ]
 
-const CHAPTERS = [
+const CHAPTERS: StoryChapter[] = [
   {
     num: '01',
     heading: 'COMFORT FOOD. BIG FLAVOR.',
@@ -82,7 +94,7 @@ export default function OurStory() {
             className="pointer-events-none absolute inset-0 max-[1000px]:static max-[1000px]:mb-6 max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-center max-[1000px]:gap-2"
             aria-hidden="true"
           >
-            {BADGES.map(b => (
+            {BADGES.map((b) => (
               <div
                 key={b.label}
                 className={`absolute w-[clamp(80px,9cqw,136px)] motion-reduce:animate-none max-[1000px]:relative max-[1000px]:top-auto! max-[1000px]:right-auto! max-[1000px]:left-auto! max-[1000px]:w-[clamp(72px,14cqw,108px)] max-[1000px]:rotate-0! max-[1000px]:animate-none! ${b.pos}`}
@@ -96,7 +108,7 @@ export default function OurStory() {
             ))}
           </div>
           <p className="m-0 text-center font-brand text-[clamp(28px,3.6cqw,52px)] font-normal leading-[1.08] tracking-[-0.03em] text-ink uppercase">
-            "HOT FOOD. LOUD FLAVORS. <em className="not-italic text-nb-red">THE CREW</em> AROUND THE TABLE. THAT IS WHAT NITEBITE IS ABOUT."
+            &ldquo;HOT FOOD. LOUD FLAVORS. <em className="not-italic text-nb-red">THE CREW</em> AROUND THE TABLE. THAT IS WHAT NITEBITE IS ABOUT.&rdquo;
           </p>
         </div>
       </section>

@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
-import { useCart } from '../context/CartContext'
+import { type CartItem, useCart } from '../context/CartContext'
 
 const DELIVERY_FEE = 49
 
-function OrderSummary({ items, subtotal }) {
+function OrderSummary({ items, subtotal }: { items: CartItem[]; subtotal: number }) {
   return (
     <aside
       className="sticky top-[100px] rounded-[20px] bg-card p-[clamp(24px,3vw,36px)] max-[1000px]:static max-[1000px]:order-[-1]"
@@ -13,7 +13,7 @@ function OrderSummary({ items, subtotal }) {
         YOUR ORDER
       </h2>
       <div className="mb-4 flex flex-col gap-3">
-        {items.map(item => (
+        {items.map((item) => (
           <div className="grid grid-cols-[28px_1fr_auto] items-start gap-2" key={item.id}>
             <div className="font-body text-[13px] font-bold leading-[1.4] text-nb-red">{item.qty}×</div>
             <div className="font-body text-[13px] font-normal leading-[1.4] text-ink">{item.name}</div>
@@ -43,7 +43,7 @@ function OrderSummary({ items, subtotal }) {
   )
 }
 
-const STEPS = ['DELIVERY', 'PAYMENT', 'REVIEW']
+const STEPS = ['DELIVERY', 'PAYMENT', 'REVIEW'] as const
 
 const fieldLabelClass =
   'flex flex-col gap-[6px] col-span-full [&_span]:font-body [&_span]:text-[11px] [&_span]:font-bold [&_span]:leading-none [&_span]:tracking-[0.08em] [&_span]:text-muted [&_span]:uppercase'
@@ -54,28 +54,57 @@ const inputClass =
 const primaryBtnClass =
   'inline-flex min-h-[52px] cursor-pointer items-center gap-[10px] rounded-full border-0 bg-nb-red px-8 font-body text-[16px] font-semibold leading-none text-cream transition-colors duration-[180ms] hover:bg-ink disabled:cursor-not-allowed disabled:bg-card disabled:text-muted'
 
+interface DeliveryForm {
+  name: string
+  phone: string
+  email: string
+  address: string
+  city: string
+  pin: string
+  type: 'delivery' | 'pickup'
+}
+
+interface PaymentForm {
+  method: 'upi' | 'card' | 'cod'
+  upi: string
+  card: string
+  expiry: string
+  cvv: string
+}
+
 export default function Checkout() {
   const { items, subtotal, clear } = useCart()
   const [step, setStep] = useState(0)
   const [placed, setPlaced] = useState(false)
 
-  const [delivery, setDelivery] = useState({
-    name: '', phone: '', email: '',
-    address: '', city: '', pin: '',
+  const [delivery, setDelivery] = useState<DeliveryForm>({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+    city: '',
+    pin: '',
     type: 'delivery',
   })
-  const [payment, setPayment] = useState({ method: 'upi', upi: '', card: '', expiry: '', cvv: '' })
+  const [payment, setPayment] = useState<PaymentForm>({
+    method: 'upi',
+    upi: '',
+    card: '',
+    expiry: '',
+    cvv: '',
+  })
 
-  const setD = k => e => setDelivery(d => ({ ...d, [k]: e.target.value }))
-  const setP = k => e => setPayment(p => ({ ...p, [k]: e.target.value }))
+  const setD = (k: keyof DeliveryForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setDelivery((d) => ({ ...d, [k]: e.target.value }))
+  const setP = (k: keyof PaymentForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setPayment((p) => ({ ...p, [k]: e.target.value }))
 
   const deliveryComplete =
-    delivery.name &&
-    delivery.phone &&
-    delivery.email &&
-    (delivery.type === 'pickup' || (delivery.address && delivery.city && delivery.pin))
+    Boolean(delivery.name && delivery.phone && delivery.email) &&
+    (delivery.type === 'pickup' || Boolean(delivery.address && delivery.city && delivery.pin))
   const paymentComplete =
-    payment.method === 'cod' || (payment.method === 'upi' ? payment.upi : payment.card && payment.expiry && payment.cvv)
+    payment.method === 'cod' ||
+    (payment.method === 'upi' ? Boolean(payment.upi) : Boolean(payment.card && payment.expiry && payment.cvv))
 
   if (items.length === 0 && !placed) {
     return (
@@ -124,13 +153,11 @@ export default function Checkout() {
   return (
     <main className="mx-auto max-w-[1440px] px-8 pt-[clamp(40px,5vw,72px)] pb-[clamp(64px,7vw,96px)] max-[600px]:px-5">
       <div className="grid grid-cols-[1fr_380px] items-start gap-[clamp(32px,4vw,64px)] max-[1000px]:grid-cols-1">
-        {/* Left: form */}
         <div>
           <h1 className="m-0 mb-9 font-brand text-[clamp(36px,5vw,64px)] font-normal leading-[0.95] tracking-[-0.03em]">
             CHECKOUT
           </h1>
 
-          {/* Step progress */}
           <div className="mb-10 flex gap-0 border-b-2 border-card max-[600px]:overflow-x-auto" role="list">
             {STEPS.map((s, i) => {
               const active = i === step
@@ -161,16 +188,14 @@ export default function Checkout() {
             })}
           </div>
 
-          {/* Step 0: Delivery */}
           {step === 0 && (
             <section aria-label="Delivery details">
               <h2 className="m-0 mb-6 font-brand text-[clamp(22px,2.5vw,32px)] font-normal leading-none tracking-[-0.02em]">
                 DELIVERY DETAILS
               </h2>
 
-              {/* Order type toggle */}
               <div className="mb-7 flex flex-wrap gap-[10px]" role="radiogroup" aria-label="Order type">
-                {['delivery', 'pickup'].map(t => {
+                {(['delivery', 'pickup'] as const).map((t) => {
                   const isActive = delivery.type === t
                   return (
                     <button
@@ -178,7 +203,7 @@ export default function Checkout() {
                       type="button"
                       role="radio"
                       aria-checked={isActive}
-                      onClick={() => setDelivery(d => ({ ...d, type: t }))}
+                      onClick={() => setDelivery((d) => ({ ...d, type: t }))}
                       className={`inline-flex min-h-[42px] cursor-pointer items-center gap-[6px] rounded-full border-2 px-5 font-body text-[14px] font-semibold leading-none tracking-[0.04em] transition-[border-color,background-color,color] duration-150 ${
                         isActive
                           ? 'border-ink bg-ink text-cream'
@@ -233,7 +258,6 @@ export default function Checkout() {
             </section>
           )}
 
-          {/* Step 1: Payment */}
           {step === 1 && (
             <section aria-label="Payment">
               <h2 className="m-0 mb-6 font-brand text-[clamp(22px,2.5vw,32px)] font-normal leading-none tracking-[-0.02em]">
@@ -241,11 +265,13 @@ export default function Checkout() {
               </h2>
 
               <div className="mb-7 flex flex-wrap gap-[10px]" role="radiogroup" aria-label="Payment method">
-                {[
-                  { id: 'upi',  label: '📱 UPI'   },
-                  { id: 'card', label: '💳 CARD'  },
-                  { id: 'cod',  label: '💵 CASH'  },
-                ].map(m => {
+                {(
+                  [
+                    { id: 'upi', label: '📱 UPI' },
+                    { id: 'card', label: '💳 CARD' },
+                    { id: 'cod', label: '💵 CASH' },
+                  ] as const
+                ).map((m) => {
                   const isActive = payment.method === m.id
                   return (
                     <button
@@ -253,7 +279,7 @@ export default function Checkout() {
                       type="button"
                       role="radio"
                       aria-checked={isActive}
-                      onClick={() => setP('method')({ target: { value: m.id } })}
+                      onClick={() => setPayment((p) => ({ ...p, method: m.id }))}
                       className={`inline-flex min-h-[42px] cursor-pointer items-center gap-[6px] rounded-full border-2 px-5 font-body text-[14px] font-semibold leading-none tracking-[0.04em] transition-[border-color,background-color,color] duration-150 ${
                         isActive
                           ? 'border-ink bg-ink text-cream'
@@ -316,7 +342,6 @@ export default function Checkout() {
             </section>
           )}
 
-          {/* Step 2: Review */}
           {step === 2 && (
             <section aria-label="Review your order">
               <h2 className="m-0 mb-6 font-brand text-[clamp(22px,2.5vw,32px)] font-normal leading-none tracking-[-0.02em]">
@@ -376,7 +401,6 @@ export default function Checkout() {
           )}
         </div>
 
-        {/* Right: summary */}
         <OrderSummary items={items} subtotal={subtotal} />
       </div>
     </main>

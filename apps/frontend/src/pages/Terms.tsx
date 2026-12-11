@@ -1,6 +1,9 @@
-import React from 'react'
+interface LegalSection {
+  heading: string
+  body: string
+}
 
-const SECTIONS = [
+const SECTIONS: LegalSection[] = [
   {
     heading: 'USING THIS SITE',
     body: 'By using this website you agree to these terms. Content, photos and the Nitebite brand belong to us and may not be reused without permission.',
@@ -41,7 +44,7 @@ export default function Terms() {
           Last updated. Template text — replace with your own before publishing.
         </p>
         <div className="flex max-w-[760px] flex-col gap-10">
-          {SECTIONS.map(s => (
+          {SECTIONS.map((s) => (
             <div key={s.heading}>
               <h2 className="m-0 mb-[14px] font-brand text-[clamp(20px,2.2vw,30px)] font-normal leading-none tracking-[-0.02em] text-ink uppercase">
                 {s.heading}

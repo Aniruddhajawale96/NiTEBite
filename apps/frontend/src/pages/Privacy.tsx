@@ -1,6 +1,9 @@
-import React from 'react'
+interface LegalSection {
+  heading: string
+  body: string
+}
 
-const SECTIONS = [
+const SECTIONS: LegalSection[] = [
   {
     heading: 'WHAT WE COLLECT',
     body: 'When you send an event request, join our newsletter or contact us, we receive the details you enter: usually your name, email, phone number and message. We also receive basic, anonymous usage data from our website host.',
@@ -41,7 +44,7 @@ export default function Privacy() {
           Last updated. Template text — replace with your own before publishing.
         </p>
         <div className="flex max-w-[760px] flex-col gap-10">
-          {SECTIONS.map(s => (
+          {SECTIONS.map((s) => (
             <div key={s.heading}>
               <h2 className="m-0 mb-[14px] font-brand text-[clamp(20px,2.2vw,30px)] font-normal leading-none tracking-[-0.02em] text-ink uppercase">
                 {s.heading}

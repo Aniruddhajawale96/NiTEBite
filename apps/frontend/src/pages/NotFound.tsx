@@ -1,4 +1,3 @@
-import React from 'react'
 import { ActionButton } from '../components/ui/ReferenceComponents'
 
 export default function NotFound() {

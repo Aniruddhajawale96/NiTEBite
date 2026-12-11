@@ -1,5 +1,4 @@
-import React from 'react'
-import { useCart } from '../context/CartContext'
+import { useCart, type CartItem as CartItemType } from '../context/CartContext'
 
 function EmptyCart() {
   return (
@@ -21,7 +20,7 @@ function EmptyCart() {
   )
 }
 
-function CartItem({ item }) {
+function CartItem({ item }: { item: CartItemType }) {
   const { inc, dec, remove } = useCart()
   return (
     <div className="relative grid grid-cols-[80px_1fr_auto_auto_auto] items-center gap-5 border-b border-black/[0.07] py-5 first:border-t first:border-black/[0.07] max-[600px]:grid-cols-[64px_1fr] max-[600px]:grid-rows-[auto_auto] max-[600px]:gap-3">
@@ -85,7 +84,6 @@ export default function Cart() {
   return (
     <main className="mx-auto min-h-[60vh] max-w-[1440px] px-8 pt-[clamp(40px,5vw,72px)] pb-[clamp(64px,7vw,96px)] max-[600px]:px-5">
       <div className="grid grid-cols-[1fr_380px] items-start gap-[clamp(32px,4vw,64px)] max-[1000px]:grid-cols-1">
-        {/* Left column */}
         <div>
           <div className="mb-8 flex items-baseline justify-between gap-5">
             <h1 className="m-0 font-brand text-[clamp(36px,5vw,64px)] font-normal leading-[0.95] tracking-[-0.03em]">
@@ -106,12 +104,11 @@ export default function Cart() {
             <EmptyCart />
           ) : (
             <div className="flex flex-col gap-[2px]">
-              {items.map(item => <CartItem key={item.id} item={item} />)}
+              {items.map((item) => <CartItem key={item.id} item={item} />)}
             </div>
           )}
         </div>
 
-        {/* Right column — order summary */}
         {items.length > 0 && (
           <aside
             className="sticky top-[100px] rounded-[20px] bg-card p-[clamp(24px,3vw,36px)] max-[1000px]:static"

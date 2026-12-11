@@ -1,7 +1,18 @@
-import React from 'react'
 import { ActionButton } from '../components/ui/ReferenceComponents'
 
-const STEPS = [
+interface StepItem {
+  label: string
+  text: string
+}
+
+interface InstructionStep {
+  num: string
+  heading: string
+  items: StepItem[]
+  cta: { label: string; href: string } | null
+}
+
+const STEPS: InstructionStep[] = [
   {
     num: 'STEP 01',
     heading: 'EDIT CONTENT.',
@@ -49,7 +60,7 @@ export default function Instructions() {
         </p>
 
         <div className="mb-8 grid grid-cols-3 gap-5 max-[1000px]:grid-cols-1 max-[1000px]:gap-4">
-          {STEPS.map(step => (
+          {STEPS.map((step) => (
             <div
               className="flex flex-col gap-5 rounded-[16px] bg-card p-8 max-[760px]:px-5 max-[760px]:py-6"
               key={step.num}

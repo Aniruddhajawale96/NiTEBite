@@ -1,14 +1,38 @@
 const REF = '/assets/reference/'
 
-export function toSlug(name) {
+export interface MenuItemData {
+  name: string
+  price: string
+  image: string | null
+  badge?: string
+  bestseller: boolean
+  spicy: boolean
+  description: string
+}
+
+export interface MenuCategoryData {
+  id: string
+  label: string
+  group: 'maggi' | 'fries'
+  items: MenuItemData[]
+}
+
+export interface FlattenedMenuItem extends MenuItemData {
+  slug: string
+  categoryId: string
+  categoryLabel: string
+  group: 'maggi' | 'fries'
+}
+
+export function toSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 }
 
-export function toPriceInt(str) {
+export function toPriceInt(str: string | number): number {
   return parseInt(String(str).replace(/[^\d]/g, ''), 10) || 0
 }
 
-export const CATEGORIES = [
+export const CATEGORIES: MenuCategoryData[] = [
   {
     id: 'classic-maggi',
     label: 'CLASSIC MAGGI',
@@ -250,8 +274,8 @@ export const CATEGORIES = [
   },
 ]
 
-export const ALL_ITEMS = CATEGORIES.flatMap(cat =>
-  cat.items.map(item => ({
+export const ALL_ITEMS: FlattenedMenuItem[] = CATEGORIES.flatMap((cat) =>
+  cat.items.map((item) => ({
     ...item,
     slug: toSlug(item.name),
     categoryId: cat.id,
@@ -260,8 +284,8 @@ export const ALL_ITEMS = CATEGORIES.flatMap(cat =>
   }))
 )
 
-export const BESTSELLERS = ALL_ITEMS.filter(item => item.bestseller)
+export const BESTSELLERS: FlattenedMenuItem[] = ALL_ITEMS.filter((item) => item.bestseller)
 
-export function findItemBySlug(slug) {
-  return ALL_ITEMS.find(item => item.slug === slug) || null
+export function findItemBySlug(slug: string): FlattenedMenuItem | null {
+  return ALL_ITEMS.find((item) => item.slug === slug) || null
 }

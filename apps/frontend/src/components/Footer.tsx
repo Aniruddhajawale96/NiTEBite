@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-const NAV_LINKS = [
+const NAV_LINKS: ReadonlyArray<readonly [string, string]> = [
   ['HOME', '/'],
   ['MENU', '/menu'],
   ['OUR STORY', '/our-story'],
@@ -35,11 +35,14 @@ const navLinkClass =
 
 export default function Footer() {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState(null) // 'ok' | 'error'
+  const [status, setStatus] = useState<'ok' | 'error' | null>(null)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email.includes('@')) { setStatus('error'); return }
+    if (!email.includes('@')) {
+      setStatus('error')
+      return
+    }
     setStatus('ok')
     setEmail('')
   }
@@ -48,7 +51,6 @@ export default function Footer() {
     <div className="@container relative w-full overflow-x-hidden overflow-y-visible bg-cream text-ink">
       <footer className="w-full px-12 pt-24 pb-6 font-body @max-[1100px]:px-8 @max-[1100px]:pt-[72px] @max-[1100px]:pb-6 @max-[600px]:px-5 @max-[600px]:pt-14 @max-[600px]:pb-6">
         <div className="grid grid-cols-[1.7fr_1fr_1fr_1fr_1.3fr] items-start gap-x-8 gap-y-10 @max-[1100px]:grid-cols-3 @max-[600px]:grid-cols-2 @max-[600px]:gap-x-5 @max-[600px]:gap-y-9">
-          {/* Address */}
           <div className="flex items-start gap-5 @max-[1100px]:col-span-full @max-[600px]:gap-[14px]">
             <svg className="h-9 w-9 flex-none @max-[600px]:h-7 @max-[600px]:w-7" viewBox="0 0 36 36" aria-hidden="true">
               <path d="M18.003 0.9C10.15 0.9 3.79 7.26 3.79 15.11C3.79 25.6 14 35.1 18 35.1C22 35.1 32.21 25.6 32.21 15.11C32.21 7.26 25.85 0.9 18.003 0.9ZM18 21.84C14.47 21.85 11.6 19.01 11.59 15.48V15.39C11.61 11.85 14.5 8.99 18.04 9.01C21.58 9.04 24.43 11.93 24.41 15.47C24.39 18.99 21.53 21.84 18 21.84Z" fill="currentColor" />
@@ -66,7 +68,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quick Links */}
           <nav aria-label="Quick links">
             <h3 className={sectionHeadingClass}>QUICK LINKS</h3>
             <div className={linkColClass}>
@@ -78,11 +79,10 @@ export default function Footer() {
             </div>
           </nav>
 
-          {/* Social */}
           <nav aria-label="Social">
             <h3 className={sectionHeadingClass}>SOCIAL</h3>
             <div className={linkColClass}>
-              {['INSTAGRAM', 'TIKTOK', 'YOUTUBE', 'FACEBOOK'].map(s => (
+              {['INSTAGRAM', 'TIKTOK', 'YOUTUBE', 'FACEBOOK'].map((s) => (
                 <span
                   key={s}
                   className="font-body text-[20px] font-normal leading-[1.2] text-inherit uppercase @max-[600px]:text-[17px]"
@@ -93,7 +93,6 @@ export default function Footer() {
             </div>
           </nav>
 
-          {/* Company */}
           <nav aria-label="Company">
             <h3 className={sectionHeadingClass}>COMPANY</h3>
             <div className={linkColClass}>
@@ -103,7 +102,6 @@ export default function Footer() {
             </div>
           </nav>
 
-          {/* Newsletter */}
           <div className="@max-[1100px]:col-span-full @max-[1100px]:max-w-[420px]">
             <h3 className={sectionHeadingClass}>JOIN THE NITEBITE CREW</h3>
             <p className="-mt-3 mb-0 text-[20px] font-normal leading-[1.3] @max-[600px]:text-[17px]">
@@ -121,7 +119,7 @@ export default function Footer() {
                 type="email"
                 placeholder="Your email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 aria-label="Your email"
                 aria-invalid={status === 'error'}
                 className="min-w-0 flex-1 border-0 bg-transparent font-body text-[20px] text-inherit outline-none placeholder:text-inherit placeholder:opacity-100 @max-[600px]:text-[17px]"
@@ -156,7 +154,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Full-width wordmark at bottom */}
         <div className="relative mt-[72px] w-full leading-none text-nb-red @max-[1100px]:mt-14 @max-[600px]:mt-11" aria-hidden="true">
           <WordmarkSVG />
         </div>

@@ -1,18 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useCart } from '../../context/CartContext'
-import { toPriceInt, toSlug } from '../../data/menu'
+import { type FlattenedMenuItem, toPriceInt, toSlug } from '../../data/menu'
+
+export interface CartableItem {
+  slug?: string
+  name: string
+  price: string | number
+  image?: string | null
+  img?: string | null
+  badge?: string | null
+  categoryLabel?: string
+  spicy?: boolean
+  bestseller?: boolean
+  description?: string
+}
+
+interface AddToCartControlProps {
+  item: CartableItem
+  className?: string
+  size?: 'md' | 'lg'
+}
 
 /**
  * Reusable "+ ADD" / "− qty +" stepper button bound to CartContext.
  */
-export function AddToCartControl({ item, className = '', size = 'md' }) {
+export function AddToCartControl({ item, className = '', size = 'md' }: AddToCartControlProps) {
   const { items, add, inc, dec } = useCart()
   const [justAdded, setJustAdded] = useState(false)
   const slug = item.slug || toSlug(item.name)
-  const cartItem = items.find(i => i.id === slug)
+  const cartItem = items.find((i) => i.id === slug)
   const qty = cartItem?.qty || 0
 
-  const handleAdd = (e) => {
+  const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     add({
@@ -26,13 +45,13 @@ export function AddToCartControl({ item, className = '', size = 'md' }) {
     setTimeout(() => setJustAdded(false), 900)
   }
 
-  const handleDec = (e) => {
+  const handleDec = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     dec(slug)
   }
 
-  const handleInc = (e) => {
+  const handleInc = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     inc(slug)
@@ -43,7 +62,7 @@ export function AddToCartControl({ item, className = '', size = 'md' }) {
   if (qty > 0) {
     return (
       <div
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         className={`flex items-center justify-between overflow-hidden rounded-full bg-ink text-cream transition-transform duration-150 ${hClass} ${className}`}
       >
         <button
@@ -84,16 +103,21 @@ export function AddToCartControl({ item, className = '', size = 'md' }) {
   )
 }
 
+interface ProductModalProps {
+  item: FlattenedMenuItem | CartableItem | null
+  onClose: () => void
+}
+
 /**
  * Reactive Quick-View / Product Detail modal.
  */
-export function ProductModal({ item, onClose }) {
-  const closeRef = useRef(null)
+export function ProductModal({ item, onClose }: ProductModalProps) {
+  const closeRef = useRef<HTMLButtonElement | null>(null)
   const { items } = useCart()
 
   useEffect(() => {
     if (!item) return
-    const onKey = (e) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKey)
@@ -110,7 +134,7 @@ export function ProductModal({ item, onClose }) {
   if (!item) return null
 
   const slug = item.slug || toSlug(item.name)
-  const qty = items.find(i => i.id === slug)?.qty || 0
+  const qty = items.find((i) => i.id === slug)?.qty || 0
 
   return (
     <div
@@ -122,7 +146,7 @@ export function ProductModal({ item, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="pm-title"
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         className="relative grid w-full max-w-[740px] grid-cols-[1fr_1.1fr] overflow-hidden rounded-[24px] bg-cream text-ink shadow-[0_32px_70px_-20px_rgba(0,0,0,0.45)] max-[680px]:grid-cols-1 max-[600px]:max-h-[90dvh] max-[600px]:overflow-y-auto max-[600px]:rounded-b-none"
       >
         <button
@@ -135,7 +159,6 @@ export function ProductModal({ item, onClose }) {
           ×
         </button>
 
-        {/* Image panel */}
         <div className="relative flex min-h-[280px] items-center justify-center bg-card p-6 max-[680px]:min-h-[220px]">
           {item.badge && (
             <span className="absolute top-4 left-4 rounded-full bg-nb-red px-3 py-1.5 font-body text-[12px] font-bold leading-none tracking-[0.06em] text-cream uppercase">
@@ -155,7 +178,6 @@ export function ProductModal({ item, onClose }) {
           )}
         </div>
 
-        {/* Details panel */}
         <div className="flex flex-col justify-between gap-5 p-7 max-[600px]:p-6">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -213,7 +235,7 @@ export function ProductModal({ item, onClose }) {
 /**
  * Floating Cart Bar shown when items are in cart (hidden on /cart and /checkout).
  */
-export function FloatingCartBar({ currentPath }) {
+export function FloatingCartBar({ currentPath }: { currentPath: string }) {
   const { count, subtotal } = useCart()
   if (count === 0 || currentPath === '/cart' || currentPath === '/checkout') {
     return null

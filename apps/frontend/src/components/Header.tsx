@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 
 const NAV: ReadonlyArray<readonly [string, string]> = [
   ['HOME', '/'],
@@ -116,12 +117,36 @@ export default function Header({ currentPath = '/' }: { currentPath?: string }) 
   const isActive = (href: string) =>
     href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(href + '/')
 
+  const { user } = useAuth()
+
+  const authLinks = user
+    ? [
+        ['ORDERS', '/orders'],
+        ['PROFILE', '/profile'],
+      ]
+    : [['SIGN IN', '/login']]
+
   return (
     <>
       <div className="@container sticky top-0 z-[900] w-full border-b border-black/[0.06] bg-cream/95 text-ink backdrop-blur-[6px]">
         <header className="grid min-h-[84px] w-full flex-1 grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-[16px] @max-[960px]:min-h-[70px] @max-[960px]:grid-cols-[auto_1fr_auto] @max-[960px]:gap-3 @max-[960px]:px-5 @max-[960px]:py-3 @max-[520px]:px-[14px] @max-[520px]:py-[10px]">
           <nav className="flex items-center gap-[26px] @max-[960px]:hidden" aria-label="Primary">
             {NAV.map(([label, href]) => {
+              const active = isActive(href)
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`font-body text-[16px] font-semibold leading-none whitespace-nowrap no-underline transition-colors duration-[160ms] ease-out [-webkit-tap-highlight-color:transparent] ${
+                    active ? 'text-nb-red underline decoration-2 underline-offset-[6px]' : 'text-ink hover:text-nb-red'
+                  }`}
+                >
+                  {label}
+                </a>
+              )
+            })}
+            {authLinks.map(([label, href]) => {
               const active = isActive(href)
               return (
                 <a
@@ -201,6 +226,21 @@ export default function Header({ currentPath = '/' }: { currentPath?: string }) 
 
         <div className="mt-8 flex flex-col">
           {NAV.map(([label, href]) => {
+            const active = isActive(href)
+            return (
+              <a
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                className={`border-b border-black/10 py-3 font-brand text-[40px] leading-[1.1] tracking-[-0.03em] no-underline transition-colors duration-[160ms] ease-out [-webkit-tap-highlight-color:transparent] ${
+                  active ? 'text-nb-red' : 'text-ink hover:text-nb-red'
+                }`}
+              >
+                {label}
+              </a>
+            )
+          })}
+          {authLinks.map(([label, href]) => {
             const active = isActive(href)
             return (
               <a

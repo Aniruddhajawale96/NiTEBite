@@ -3,22 +3,26 @@ import { createRoot } from 'react-dom/client'
 import 'virtual:tailwind.css'
 
 import { CartProvider } from './context/CartContext'
+import { AuthProvider } from './context/AuthContext'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import { FloatingCartBar } from './components/ui/ReactiveCartUI'
 
-import Home         from './pages/Home'
-import OurStory     from './pages/OurStory'
-import FAQ          from './pages/FAQ'
+import Home from './pages/Home'
+import OurStory from './pages/OurStory'
+import FAQ from './pages/FAQ'
 import Instructions from './pages/Instructions'
-import Menu         from './pages/Menu'
-import Cart         from './pages/Cart'
-import Checkout     from './pages/Checkout'
-import Contact      from './pages/Contact'
-import Events       from './pages/Events'
-import Terms        from './pages/Terms'
-import Privacy      from './pages/Privacy'
-import NotFound     from './pages/NotFound'
+import Menu from './pages/Menu'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import Contact from './pages/Contact'
+import Events from './pages/Events'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
+import Login from './pages/Login'
+import QrLogin from './pages/QrLogin'
+import NotFound from './pages/NotFound'
+import { subscribe, navigate, syncPathFromUrl } from './lib/router'
 
 function PendingPage({ title }: { title: string }) {
   return (
@@ -42,15 +46,14 @@ function PendingPage({ title }: { title: string }) {
   )
 }
 
-function getNormalizedPath(): string {
-  return window.location.pathname.replace(/\/$/, '') || '/'
-}
-
 function App() {
-  const [path, setPath] = useState(getNormalizedPath)
+  const [path, setPath] = useState(() => {
+    syncPathFromUrl()
+    return window.location.pathname.replace(/\/$/, '') || '/'
+  })
 
   useEffect(() => {
-    const sync = () => setPath(getNormalizedPath())
+    const unsubscribe = subscribe(setPath)
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -71,11 +74,7 @@ function App() {
       if (url.origin !== window.location.origin) return
 
       e.preventDefault()
-      const nextUrl = url.pathname + url.search + url.hash
-      if (url.pathname + url.search + url.hash !== window.location.pathname + window.location.search + window.location.hash) {
-        window.history.pushState(null, '', nextUrl)
-      }
-      setPath(url.pathname.replace(/\/$/, '') || '/')
+      navigate(url.pathname.replace(/\/$/, '') || '/')
 
       if (url.hash) {
         const targetId = url.hash.slice(1)
@@ -91,10 +90,16 @@ function App() {
       }
     }
 
-    window.addEventListener('popstate', sync)
+    const onPopstate = () => {
+      syncPathFromUrl()
+      setPath(window.location.pathname.replace(/\/$/, '') || '/')
+    }
+
+    window.addEventListener('popstate', onPopstate)
     document.addEventListener('click', onClick)
     return () => {
-      window.removeEventListener('popstate', sync)
+      unsubscribe()
+      window.removeEventListener('popstate', onPopstate)
       document.removeEventListener('click', onClick)
     }
   }, [])
@@ -103,27 +108,31 @@ function App() {
   const menuSlug = path.startsWith('/menu/') ? path.slice('/menu/'.length) : null
 
   let page: React.ReactNode
-  if      (path === '/')              page = <Home />
-  else if (path === '/our-story')     page = <OurStory />
-  else if (path === '/faq')           page = <FAQ />
-  else if (path === '/instructions')  page = <Instructions />
-  else if (isMenu)                    page = <Menu initialSlug={menuSlug} />
-  else if (path === '/cart')          page = <Cart />
-  else if (path === '/checkout')      page = <Checkout />
-  else if (path === '/contact')       page = <Contact />
-  else if (path === '/events')        page = <Events />
-  else if (path === '/terms')         page = <Terms />
-  else if (path === '/privacy')       page = <Privacy />
+  if (path === '/') page = <Home />
+  else if (path === '/login') page = <Login />
+  else if (path === '/qr-login') page = <QrLogin />
+  else if (path === '/our-story') page = <OurStory />
+  else if (path === '/faq') page = <FAQ />
+  else if (path === '/instructions') page = <Instructions />
+  else if (isMenu) page = <Menu initialSlug={menuSlug} />
+  else if (path === '/cart') page = <Cart />
+  else if (path === '/checkout') page = <Checkout />
+  else if (path === '/contact') page = <Contact />
+  else if (path === '/events') page = <Events />
+  else if (path === '/terms') page = <Terms />
+  else if (path === '/privacy') page = <Privacy />
   else if (path === '/design-system') page = <PendingPage title="DESIGN SYSTEM" />
-  else                                page = <NotFound />
+  else page = <NotFound />
 
   return (
-    <CartProvider>
-      <Header currentPath={path} />
-      {page}
-      <FloatingCartBar currentPath={path} />
-      <Footer />
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <Header currentPath={path} />
+        {page}
+        <FloatingCartBar currentPath={path} />
+        <Footer />
+      </CartProvider>
+    </AuthProvider>
   )
 }
 

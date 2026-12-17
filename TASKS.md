@@ -142,12 +142,12 @@ Both apps already proxy `/api`, `/ws`, and `/uploads` to the same FastAPI backen
 
 ### Phase 2 — Customer API Client & Auth (`F-02`, `F-07`)
 
-- [ ] **`T-07` Create customer API types** (`apps/frontend/src/types/api.ts`): Define TS interfaces matching backend `auth`, `menu`, `cart`, `profile`, `coupon`, `order`, and `OrderWsEvent`. Verify: `npm run typecheck`.
-- [ ] **`T-08` Create customer API client** (`apps/frontend/src/lib/api.ts`): Mirror `apps/admin/src/lib/api.ts` using `nitebite_customer_access_token` / `nitebite_customer_refresh_token`, auto-refresh on `401`, `authApi`, `qrApi`, `menuApi`, `cartApi`, `profileApi`, `ordersApi`, and `getOrderWsUrl(orderId)`. Verify: `npm run typecheck`.
-- [ ] **`T-09` Create customer `AuthContext`** (`apps/frontend/src/context/AuthContext.tsx`, `apps/frontend/src/main.tsx`): Manage `user`, `loading`, `sendOtp`, `verifyOtp`, `loginWithTokens`, `logout`, `refreshUser`; wrap `<App />` in `AuthProvider`. Verify: `npm run typecheck`.
-- [ ] **`T-10` Create `/login` page** (`apps/frontend/src/pages/Login.tsx`, `apps/frontend/src/main.tsx`): 2-step Phone + 6-digit OTP UI, dev-mode auto-fill via `authApi.devPeekOtp(phone)`, redirect to `?redirect=` or `/menu`, register `/login` route.
-- [ ] **`T-11` Create `/qr-login` page (`F-07`)** (`apps/frontend/src/pages/QrLogin.tsx`, `apps/frontend/src/main.tsx`): Read `?token=`, call `qrApi.validate(token)`, store tokens via `loginWithTokens`, redirect to `/menu` (or show expired card with link to `/login`).
-- [ ] **`T-12` Wire Header auth links** (`apps/frontend/src/components/Header.tsx`): Show `SIGN IN` (`/login`) when logged out, or `ORDERS` (`/orders`) + `PROFILE` (`/profile`) when logged in (desktop + mobile drawer).
+- [x] **`T-07` Create customer API types** (`apps/frontend/src/types/api.ts`): Define TS interfaces matching backend `auth`, `menu`, `cart`, `profile`, `coupon`, `order`, and `OrderWsEvent`. Verify: `npm run typecheck`.
+- [x] **`T-08` Create customer API client** (`apps/frontend/src/lib/api.ts`): Mirror `apps/admin/src/lib/api.ts` using `nitebite_customer_access_token` / `nitebite_customer_refresh_token`, auto-refresh on `401`, `authApi`, `qrApi`, `menuApi`, `cartApi`, `profileApi`, `ordersApi`, and `getOrderWsUrl(orderId)`. Verify: `npm run typecheck`.
+- [x] **`T-09` Create customer `AuthContext`** (`apps/frontend/src/context/AuthContext.tsx`, `apps/frontend/src/main.tsx`): Manage `user`, `loading`, `sendOtp`, `verifyOtp`, `loginWithTokens`, `logout`, `refreshUser`; wrap `<App />` in `AuthProvider`. Verify: `npm run typecheck`.
+- [x] **`T-10` Create `/login` page** (`apps/frontend/src/pages/Login.tsx`, `apps/frontend/src/main.tsx`): 2-step Phone + 6-digit OTP UI, dev-mode auto-fill via `authApi.devPeekOtp(phone)`, redirect to `?redirect=` or `/menu`, register `/login` route.
+- [x] **`T-11` Create `/qr-login` page (`F-07`)** (`apps/frontend/src/pages/QrLogin.tsx`, `apps/frontend/src/main.tsx`): Read `?token=`, call `qrApi.validate(token)`, store tokens via `loginWithTokens`, redirect to `/menu` (or show expired card with link to `/login`).
+- [x] **`T-12` Wire Header auth links** (`apps/frontend/src/components/Header.tsx`): Show `SIGN IN` (`/login`) when logged out, or `ORDERS` (`/orders`) + `PROFILE` (`/profile`) when logged in (desktop + mobile drawer).
 
 ### Phase 3 — Live Menu Sync (`Admin → Customer`) (`F-03`)
 
@@ -234,4 +234,4 @@ git add . && git commit -m "feat: description of what you did"
 
 ---
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-17*

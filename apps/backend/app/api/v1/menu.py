@@ -2,8 +2,14 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
+from app.core.config import settings
 from app.core.database import get_db
-from app.schemas.menu import CategoryWithItemsResponse, CategoryResponse, MenuItemResponse
+from app.schemas.menu import (
+    CategoryWithItemsResponse,
+    CategoryResponse,
+    MenuItemResponse,
+    StoreConfigResponse,
+)
 from app.services.menu_service import MenuService
 
 router = APIRouter()
@@ -36,3 +42,9 @@ async def get_items(
 async def get_item(item_id: str, db: AsyncSession = Depends(get_db)):
     """Return a single menu item by ID."""
     return await MenuService.get_item_by_id(db, item_id)
+
+
+@router.get("/config", response_model=StoreConfigResponse)
+async def get_store_config():
+    """Return public store configuration (delivery fee, currency)."""
+    return {"delivery_fee": float(settings.DEFAULT_DELIVERY_FEE), "currency": "INR"}

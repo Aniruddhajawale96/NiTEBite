@@ -37,9 +37,9 @@
 
 | # | Feature | Status | Owner | Branch | Started | Completed | Notes |
 |---|---------|--------|-------|--------|---------|-----------|-------|
-| F-01 | Landing page + static pages (Tailwind + TS) | 🟡 In Progress | — | main | 2026-12-04 | — | UI built; Home bestsellers still use static `data/menu.ts` (`T-16`) |
+| F-01 | Landing page + static pages (Tailwind + TS) | 🟡 In Progress | — | main | 2026-12-04 | — | UI built; Home bestsellers now synced via `useMenu` (`T-16`) |
 | F-02 | Auth screen: phone input + OTP entry | ⬜ Todo | — | feat/auth-ui | — | — | Broken into `T-07`..`T-10`, `T-12` |
-| F-03 | Menu browsing page (live API sync) | 🟡 In Progress | — | main | 2026-12-04 | — | UI built with static `data/menu.ts`; needs `/api/v1/menu/` sync (`T-13`..`T-15`) |
+| F-03 | Menu browsing page (live API sync) | ✅ Done | — | main | 2026-12-04 | 2026-12-17 | Wired to `/api/v1/menu/` + `/menu/config` (`T-13`..`T-16`) |
 | F-04 | Cart + Checkout flow (live API sync) | 🟡 In Progress | — | main | 2026-12-04 | — | Local demo UI only; needs `/api/v1/cart/` + `POST /orders/` (`T-01`..`T-05`, `T-17`..`T-20`, `T-25`..`T-29`) |
 | F-05 | Order tracking page (live status via WS) | ⬜ Todo | — | feat/order-ui | — | — | Broken into `T-30`..`T-34` |
 | F-06 | Profile + Addresses page | ⬜ Todo | — | feat/profile-ui | — | — | Broken into `T-21`..`T-24` |
@@ -133,12 +133,12 @@ Both apps already proxy `/api`, `/ws`, and `/uploads` to the same FastAPI backen
 
 ### Phase 1 — Backend Alignment & Missing Customer Endpoints
 
-- [ ] **`T-01` Unify delivery fee config** (`apps/backend/app/core/config.py`, `apps/backend/app/services/order_service.py`): Add `DEFAULT_DELIVERY_FEE: float = 49.0` to `Settings`; use it in `OrderService.place_order` (set `0.0` when `order_type == "pickup"`). Verify: `python -c "from app.core.config import settings; print(settings.DEFAULT_DELIVERY_FEE)"`.
-- [ ] **`T-02` Add `order_type` & `payment_method` to orders** (`apps/backend/app/models/order.py`, `apps/backend/app/schemas/order.py`, `apps/backend/app/services/order_service.py`, new Alembic migration): Add `OrderType` (`delivery`/`pickup`) + `PaymentMethod` (`upi`/`card`/`cod`), make `Order.delivery_address_id` nullable for pickup, update `PlaceOrderRequest`, enforce `delivery_address_id` when `order_type == "delivery"`, run `alembic revision --autogenerate` & `alembic upgrade head`.
-- [ ] **`T-03` Add coupon preview endpoint** (`apps/backend/app/schemas/coupon.py`, `apps/backend/app/services/order_service.py`, `apps/backend/app/api/v1/orders.py`): Extract `OrderService.calculate_coupon_discount(db, user_id, coupon_code, subtotal)` (no `used_count` increment on preview) and expose `POST /api/v1/orders/validate-coupon`. Verify in `/docs`.
-- [ ] **`T-04` Add customer order rating endpoint** (`apps/backend/app/schemas/order.py`, `apps/backend/app/services/order_service.py`, `apps/backend/app/api/v1/orders.py`): Add `OrderRatingCreate(rating: int, comment: Optional[str] = None)` (`1..5`), add `rating: Optional[AdminOrderRating] = None` to `OrderResponse`, add `OrderService.rate_order` (require `DELIVERED`, `409` on duplicate), expose `POST /api/v1/orders/{order_id}/rating`.
-- [ ] **`T-05` Add store-config endpoint** (`apps/backend/app/api/v1/menu.py`): Add `GET /api/v1/menu/config` returning `{"delivery_fee": settings.DEFAULT_DELIVERY_FEE, "currency": "INR"}`. Verify via `curl`.
-- [ ] **`T-06` Align `seed.py` images & flags** (`apps/backend/seed.py`): Populate `image_url` on seeded items using `/assets/reference/...` assets and update existing `None` `image_url` rows idempotently. Verify: `python seed.py`.
+- [x] **`T-01` Unify delivery fee config** (`apps/backend/app/core/config.py`, `apps/backend/app/services/order_service.py`): Add `DEFAULT_DELIVERY_FEE: float = 49.0` to `Settings`; use it in `OrderService.place_order` (set `0.0` when `order_type == "pickup"`). Verify: `python -c "from app.core.config import settings; print(settings.DEFAULT_DELIVERY_FEE)"`.
+- [x] **`T-02` Add `order_type` & `payment_method` to orders** (`apps/backend/app/models/order.py`, `apps/backend/app/schemas/order.py`, `apps/backend/app/services/order_service.py`, new Alembic migration): Add `OrderType` (`delivery`/`pickup`) + `PaymentMethod` (`upi`/`card`/`cod`), make `Order.delivery_address_id` nullable for pickup, update `PlaceOrderRequest`, enforce `delivery_address_id` when `order_type == "delivery"`, run `alembic revision --autogenerate` & `alembic upgrade head`.
+- [x] **`T-03` Add coupon preview endpoint** (`apps/backend/app/schemas/coupon.py`, `apps/backend/app/services/order_service.py`, `apps/backend/app/api/v1/orders.py`): Extract `OrderService.calculate_coupon_discount(db, user_id, coupon_code, subtotal)` (no `used_count` increment on preview) and expose `POST /api/v1/orders/validate-coupon`. Verify in `/docs`.
+- [x] **`T-04` Add customer order rating endpoint** (`apps/backend/app/schemas/order.py`, `apps/backend/app/services/order_service.py`, `apps/backend/app/api/v1/orders.py`): Add `OrderRatingCreate(rating: int, comment: Optional[str] = None)` (`1..5`), add `rating: Optional[AdminOrderRating] = None` to `OrderResponse`, add `OrderService.rate_order` (require `DELIVERED`, `409` on duplicate), expose `POST /api/v1/orders/{order_id}/rating`.
+- [x] **`T-05` Add store-config endpoint** (`apps/backend/app/api/v1/menu.py`): Add `GET /api/v1/menu/config` returning `{"delivery_fee": settings.DEFAULT_DELIVERY_FEE, "currency": "INR"}`. Verify via `curl`.
+- [x] **`T-06` Align `seed.py` images & flags** (`apps/backend/seed.py`): Populate `image_url` on seeded items using `/assets/reference/...` assets and update existing `None` `image_url` rows idempotently. Verify: `python seed.py`.
 
 ### Phase 2 — Customer API Client & Auth (`F-02`, `F-07`)
 
@@ -151,10 +151,10 @@ Both apps already proxy `/api`, `/ws`, and `/uploads` to the same FastAPI backen
 
 ### Phase 3 — Live Menu Sync (`Admin → Customer`) (`F-03`)
 
-- [ ] **`T-13` Create `useMenu` hook** (`apps/frontend/src/hooks/useMenu.ts`): Fetch `menuApi.getFullMenu()` and `menuApi.getConfig()`, return `{ categories, loading, error, deliveryFee, reload }`.
-- [ ] **`T-14` Pass DB `menu_item_id` in cart controls** (`apps/frontend/src/components/ui/ReactiveCartUI.tsx`, `apps/frontend/src/components/ui/ReferenceComponents.tsx`): Add `id?: string` and `is_veg?: boolean` to `CartableItem`; pass `menuItemId: item.id` when adding to cart.
-- [ ] **`T-15` Wire `Menu.tsx` to `/api/v1/menu/`** (`apps/frontend/src/pages/Menu.tsx`): Replace static `CATEGORIES` with `useMenu()`, generate category tabs dynamically, change quick filters to `ALL`, `BESTSELLERS`, `SPICY`, `VEG ONLY`, `NON-VEG`, resolve `/menu/:slug`, and pass `item.id` UUID.
-- [ ] **`T-16` Wire `Home.tsx` bestsellers to `/api/v1/menu/`** (`apps/frontend/src/pages/Home.tsx`): Load `is_bestseller` items from `useMenu()` (fallback to static `BESTSELLERS` only if API fails) so Home cart adds carry real `menu_item_id`.
+- [x] **`T-13` Create `useMenu` hook** (`apps/frontend/src/hooks/useMenu.ts`): Fetch `menuApi.getFullMenu()` and `menuApi.getConfig()`, return `{ categories, loading, error, deliveryFee, reload }`.
+- [x] **`T-14` Pass DB `menu_item_id` in cart controls** (`apps/frontend/src/components/ui/ReactiveCartUI.tsx`, `apps/frontend/src/components/ui/ReferenceComponents.tsx`): Add `id?: string` and `is_veg?: boolean` to `CartableItem`; pass `menuItemId: item.id` when adding to cart.
+- [x] **`T-15` Wire `Menu.tsx` to `/api/v1/menu/`** (`apps/frontend/src/pages/Menu.tsx`): Replace static `CATEGORIES` with `useMenu()`, generate category tabs dynamically, change quick filters to `ALL`, `BESTSELLERS`, `SPICY`, `VEG ONLY`, `NON-VEG`, resolve `/menu/:slug`, and pass `item.id` UUID.
+- [x] **`T-16` Wire `Home.tsx` bestsellers to `/api/v1/menu/`** (`apps/frontend/src/pages/Home.tsx`): Load `is_bestseller` items from `useMenu()` (fallback to static `BESTSELLERS` only if API fails) so Home cart adds carry real `menu_item_id`.
 
 ### Phase 4 — Cart Sync (`Local ↔ /api/v1/cart/`) (`F-04` part 1)
 

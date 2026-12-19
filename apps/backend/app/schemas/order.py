@@ -1,15 +1,29 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import datetime
 
-from app.models.order import OrderStatus, PaymentStatus
+from app.models.order import OrderStatus, PaymentStatus, OrderType, PaymentMethod
 from app.schemas.menu import MenuItemResponse
 
 
 class PlaceOrderRequest(BaseModel):
-    delivery_address_id: str
+    order_type: OrderType = OrderType.DELIVERY
+    payment_method: PaymentMethod = PaymentMethod.COD
+    delivery_address_id: Optional[str] = None
     coupon_code: Optional[str] = None
     special_instructions: Optional[str] = None
+
+
+class OrderRatingCreate(BaseModel):
+    rating: int
+    comment: Optional[str] = None
+
+    @field_validator("rating")
+    @classmethod
+    def rating_in_range(cls, v: int) -> int:
+        if v < 1 or v > 5:
+            raise ValueError("Rating must be between 1 and 5")
+        return v
 
 
 class OrderItemResponse(BaseModel):
@@ -26,6 +40,9 @@ class OrderItemResponse(BaseModel):
 class OrderResponse(BaseModel):
     id: str
     order_number: str
+    order_type: OrderType
+    payment_method: PaymentMethod
+    delivery_address_id: Optional[str] = None
     status: OrderStatus
     payment_status: PaymentStatus
     subtotal: float
@@ -34,6 +51,7 @@ class OrderResponse(BaseModel):
     total_amount: float
     special_instructions: Optional[str]
     estimated_delivery_time: Optional[int]
+    rating: Optional["AdminOrderRating"] = None
     items: list[OrderItemResponse]
     placed_at: datetime
     updated_at: datetime
@@ -54,6 +72,8 @@ class AssignDeliveryAgent(BaseModel):
 class OrderListResponse(BaseModel):
     id: str
     order_number: str
+    order_type: OrderType
+    payment_method: PaymentMethod
     status: OrderStatus
     total_amount: float
     placed_at: datetime
@@ -103,6 +123,8 @@ class AdminOrderRating(BaseModel):
 class AdminOrderListResponse(BaseModel):
     id: str
     order_number: str
+    order_type: OrderType
+    payment_method: PaymentMethod
     status: OrderStatus
     payment_status: PaymentStatus
     subtotal: float

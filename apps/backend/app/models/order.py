@@ -24,6 +24,17 @@ class PaymentStatus(str, PyEnum):
     REFUNDED = "refunded"
 
 
+class OrderType(str, PyEnum):
+    DELIVERY = "delivery"
+    PICKUP = "pickup"
+
+
+class PaymentMethod(str, PyEnum):
+    UPI = "upi"
+    CARD = "card"
+    COD = "cod"
+
+
 class Order(Base):
     __tablename__ = "orders"
     __table_args__ = (
@@ -34,10 +45,12 @@ class Order(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     order_number: Mapped[str] = mapped_column(String(20), unique=True, nullable=False, index=True)
     user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
-    delivery_address_id: Mapped[str] = mapped_column(String(36), ForeignKey("addresses.id", ondelete="RESTRICT"), nullable=False)
+    delivery_address_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("addresses.id", ondelete="RESTRICT"), nullable=True)
     assigned_agent_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     coupon_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("coupons.id", ondelete="SET NULL"), nullable=True, index=True)
 
+    order_type: Mapped[OrderType] = mapped_column(Enum(OrderType), default=OrderType.DELIVERY, nullable=False)
+    payment_method: Mapped[PaymentMethod] = mapped_column(Enum(PaymentMethod), default=PaymentMethod.COD, nullable=False)
     status: Mapped[OrderStatus] = mapped_column(Enum(OrderStatus), default=OrderStatus.PLACED, nullable=False, index=True)
     payment_status: Mapped[PaymentStatus] = mapped_column(Enum(PaymentStatus), default=PaymentStatus.PENDING, nullable=False)
 
@@ -57,7 +70,7 @@ class Order(Base):
     # Relationships
     user: Mapped["User"] = relationship("User", foreign_keys=[user_id], back_populates="orders")
     delivery_agent: Mapped["User | None"] = relationship("User", foreign_keys=[assigned_agent_id], back_populates="delivery_assignments")
-    delivery_address: Mapped["Address"] = relationship("Address", foreign_keys=[delivery_address_id])
+    delivery_address: Mapped["Address | None"] = relationship("Address", foreign_keys=[delivery_address_id])
     coupon: Mapped["Coupon | None"] = relationship("Coupon", foreign_keys=[coupon_id])
     items: Mapped[list["OrderItem"]] = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     rating: Mapped["OrderRating | None"] = relationship("OrderRating", back_populates="order", uselist=False, cascade="all, delete-orphan")

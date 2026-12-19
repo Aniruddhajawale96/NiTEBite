@@ -9,13 +9,15 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.order import Order, OrderItem, OrderStatus, PaymentStatus
+from app.core.config import settings
+from app.models.order import Order, OrderItem, OrderStatus, PaymentStatus, OrderType, PaymentMethod
+from app.models.rating import OrderRating
 from app.models.cart import CartItem
 from app.models.coupon import Coupon, DiscountType
 from app.models.address import Address
 from app.models.menu import MenuItem
 from app.models.user import User, UserRole
-from app.schemas.order import PlaceOrderRequest, OrderStatusUpdate
+from app.schemas.order import PlaceOrderRequest, OrderStatusUpdate, OrderRatingCreate
 from app.websocket.manager import ws_manager
 
 
@@ -30,13 +32,21 @@ class OrderService:
 
     @staticmethod
     async def place_order(db: AsyncSession, user_id: str, body: PlaceOrderRequest) -> Order:
-        # Validate delivery address
-        result = await db.execute(
-            select(Address).where(Address.id == body.delivery_address_id, Address.user_id == user_id)
-        )
-        address = result.scalar_one_or_none()
-        if not address:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery address not found")
+        # Validate delivery address when order_type is delivery
+        resolved_address_id: Optional[str] = None
+        if body.order_type == OrderType.DELIVERY:
+            if not body.delivery_address_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Delivery address is required for delivery orders",
+                )
+            result = await db.execute(
+                select(Address).where(Address.id == body.delivery_address_id, Address.user_id == user_id)
+            )
+            address = result.scalar_one_or_none()
+            if not address:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery address not found")
+            resolved_address_id = address.id
 
         # Load cart
         result = await db.execute(
@@ -107,7 +117,7 @@ class OrderService:
             coupon.used_count += 1
             coupon_id = coupon.id
 
-        delivery_fee = 0.0  # Free delivery for now; adjust as needed
+        delivery_fee = 0.0 if body.order_type == OrderType.PICKUP else float(settings.DEFAULT_DELIVERY_FEE)
         total_amount = round(subtotal - discount_amount + delivery_fee, 2)
 
         # Create order
@@ -115,8 +125,10 @@ class OrderService:
             id=str(uuid.uuid4()),
             order_number=_generate_order_number(),
             user_id=user_id,
-            delivery_address_id=body.delivery_address_id,
+            delivery_address_id=resolved_address_id,
             coupon_id=coupon_id,
+            order_type=body.order_type,
+            payment_method=body.payment_method,
             status=OrderStatus.PLACED,
             payment_status=PaymentStatus.PENDING,
             subtotal=round(subtotal, 2),
@@ -157,6 +169,66 @@ class OrderService:
         return await OrderService._load_order(db, order.id)
 
     @staticmethod
+    async def calculate_coupon_discount(
+        db: AsyncSession, user_id: str, coupon_code: str, subtotal: float
+    ) -> dict:
+        """Validate a coupon and compute the discount without any side effects
+        (no used_count increment). Returns code, discount_amount, final_amount, message."""
+        now = datetime.now(timezone.utc)
+        result = await db.execute(
+            select(Coupon).where(
+                Coupon.code == coupon_code.upper(),
+                Coupon.is_active == True,
+                Coupon.valid_from <= now,
+                Coupon.valid_until >= now,
+            )
+        )
+        coupon = result.scalar_one_or_none()
+        if not coupon:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired coupon"
+            )
+        if coupon.usage_limit and coupon.used_count >= coupon.usage_limit:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Coupon usage limit reached"
+            )
+        if subtotal < float(coupon.min_order_amount):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Minimum order amount for this coupon is ₹{coupon.min_order_amount}",
+            )
+
+        # Per-user limit: count this user's non-cancelled orders using this coupon (preview only)
+        user_usage = await db.scalar(
+            select(func.count(Order.id)).where(
+                Order.user_id == user_id,
+                Order.coupon_id == coupon.id,
+                Order.status != OrderStatus.CANCELLED,
+            )
+        )
+        if user_usage >= coupon.per_user_limit:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"You have already used this coupon the maximum number of times ({coupon.per_user_limit})",
+            )
+
+        if coupon.discount_type == DiscountType.PERCENTAGE:
+            discount_amount = subtotal * (float(coupon.discount_value) / 100)
+            if coupon.max_discount_amount:
+                discount_amount = min(discount_amount, float(coupon.max_discount_amount))
+        else:
+            discount_amount = min(float(coupon.discount_value), subtotal)
+
+        discount_amount = round(discount_amount, 2)
+        final_amount = round(subtotal - discount_amount, 2)
+        return {
+            "code": coupon.code,
+            "discount_amount": discount_amount,
+            "final_amount": final_amount,
+            "message": "Coupon is valid",
+        }
+
+    @staticmethod
     async def get_user_orders(db: AsyncSession, user_id: str) -> list[Order]:
         result = await db.execute(
             select(Order).where(Order.user_id == user_id).order_by(Order.placed_at.desc())
@@ -184,6 +256,34 @@ class OrderService:
         await db.flush()
         await ws_manager.broadcast_to_admins({"event": "order_cancelled", "order_id": order_id})
         return order
+
+    @staticmethod
+    async def rate_order(
+        db: AsyncSession, order_id: str, user_id: str, body: OrderRatingCreate
+    ) -> OrderRating:
+        order = await OrderService._load_order(db, order_id)
+        if order.user_id != user_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
+        if order.status != OrderStatus.DELIVERED:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Can only rate orders with status DELIVERED",
+            )
+        if order.rating:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail="Order has already been rated"
+            )
+        rating = OrderRating(
+            id=str(uuid.uuid4()),
+            order_id=order_id,
+            user_id=user_id,
+            rating=body.rating,
+            comment=body.comment,
+        )
+        db.add(rating)
+        await db.flush()
+        await db.refresh(rating)
+        return rating
 
     # ─── Admin ────────────────────────────────────────────────────────────────
 

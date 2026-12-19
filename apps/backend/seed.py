@@ -48,6 +48,15 @@ async def seed():
 
         await db.flush()
 
+        # ── Reference image mapping for seeded menu items ──────────────────────
+        IMAGE_BY_NAME = {
+            "Classic Maggi": "/assets/reference/classic-masala-maggi.png",
+            "Cheese Maggi": "/assets/reference/cheese-maggi.png",
+            "Spicy Masala Maggi": "/assets/reference/maggi-fries.png",
+            "Peri Peri Fries": "/assets/reference/peri-peri-fries.png",
+            "Cheese Fries": "/assets/reference/loaded-fries.png",
+        }
+
         # ── Menu Items ────────────────────────────────────────────────────────
         items = [
             # Maggi Bowls
@@ -147,14 +156,27 @@ async def seed():
 
         for item_data in items:
             cat_name = item_data.pop("category")
+            image_url = IMAGE_BY_NAME.get(item_data["name"])
             existing = (await db.execute(
                 select(MenuItem).where(MenuItem.name == item_data["name"])
             )).scalar_one_or_none()
             if existing:
-                print(f"  [skip] Item '{item_data['name']}' already exists")
+                backfilled = False
+                if existing.image_url is None and image_url:
+                    existing.image_url = image_url
+                    backfilled = True
+                if backfilled:
+                    print(f"  [~] Item '{item_data['name']}' image_url backfilled")
+                else:
+                    print(f"  [skip] Item '{item_data['name']}' already exists")
                 item_data["category"] = cat_name  # restore for loop
                 continue
-            item = MenuItem(id=str(uuid.uuid4()), category_id=cat_ids[cat_name], **item_data)
+            item = MenuItem(
+                id=str(uuid.uuid4()),
+                category_id=cat_ids[cat_name],
+                image_url=image_url,
+                **item_data,
+            )
             db.add(item)
             print(f"  [+] Item '{item_data['name']}' created")
 

@@ -83,3 +83,12 @@ class CategoryWithItemsResponse(CategoryResponse):
     items: list[MenuItemResponse] = []
 
     model_config = {"from_attributes": True}
+
+
+# ─── Store Config ─────────────────────────────────────────────────────────────
+
+class StoreConfigResponse(BaseModel):
+    delivery_fee: float
+    currency: str = "INR"
+
+    model_config = {"from_attributes": True}

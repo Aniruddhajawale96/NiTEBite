@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     ADMIN_BASE_URL: str = "http://localhost:3001"
     UPLOAD_DIR: str = "/app/uploads"
 
+    # Store Config
+    DEFAULT_DELIVERY_FEE: float = 49.0
+
     class Config:
         env_file = ".env"
         case_sensitive = True

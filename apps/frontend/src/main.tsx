@@ -21,6 +21,7 @@ import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import Login from './pages/Login'
 import QrLogin from './pages/QrLogin'
+import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 import { subscribe, navigate, syncPathFromUrl } from './lib/router'
 
@@ -111,6 +112,7 @@ function App() {
   if (path === '/') page = <Home />
   else if (path === '/login') page = <Login />
   else if (path === '/qr-login') page = <QrLogin />
+  else if (path === '/profile') page = <Profile />
   else if (path === '/our-story') page = <OurStory />
   else if (path === '/faq') page = <FAQ />
   else if (path === '/instructions') page = <Instructions />

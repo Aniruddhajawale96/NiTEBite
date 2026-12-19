@@ -1,4 +1,9 @@
+import { useEffect, useState, type FormEvent } from 'react'
 import { useCart, type CartItem as CartItemType } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
+import { menuApi, ordersApi } from '../lib/api'
+import { DEFAULT_DELIVERY_FEE } from '../hooks/useMenu'
+import type { ApplyCouponResponse } from '../types/api'
 
 function EmptyCart() {
   return (
@@ -76,10 +81,80 @@ function CartItem({ item }: { item: CartItemType }) {
 }
 
 export default function Cart() {
-  const { items, subtotal, clear } = useCart()
+  const { items, subtotal, clear, couponCode, setCouponCode } = useCart()
+  const { user } = useAuth()
 
-  const delivery = 49
-  const total = items.length ? subtotal + delivery : 0
+  const [deliveryFee, setDeliveryFee] = useState<number>(DEFAULT_DELIVERY_FEE)
+  const [couponInput, setCouponInput] = useState<string>(couponCode ?? '')
+  const [couponPreview, setCouponPreview] = useState<ApplyCouponResponse | null>(null)
+  const [couponError, setCouponError] = useState<string | null>(null)
+
+  useEffect(() => {
+    setCouponInput(couponCode ?? '')
+  }, [couponCode])
+
+  useEffect(() => {
+    let cancelled = false
+    menuApi
+      .getConfig()
+      .then((config) => {
+        if (!cancelled && Number.isFinite(Number(config?.delivery_fee))) {
+          setDeliveryFee(Number(config.delivery_fee))
+        }
+      })
+      .catch(() => {
+        // fall back to DEFAULT_DELIVERY_FEE
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!user || !couponCode || items.length === 0) {
+      setCouponPreview(null)
+      setCouponError(null)
+      return
+    }
+    let cancelled = false
+    setCouponError(null)
+    ordersApi
+      .validateCoupon(couponCode, subtotal)
+      .then((res) => {
+        if (cancelled) return
+        setCouponPreview(res)
+        setCouponError(null)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setCouponPreview(null)
+        setCouponError(err instanceof Error ? err.message : 'Invalid coupon')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user, couponCode, subtotal, items.length])
+
+  const discount = couponPreview?.discount_amount ?? 0
+  const delivery = deliveryFee
+  const total = items.length ? Math.max(subtotal - discount, 0) + delivery : 0
+
+  const handleApplyCoupon = (e: FormEvent) => {
+    e.preventDefault()
+    const trimmed = couponInput.trim()
+    if (!trimmed) {
+      setCouponCode(null)
+      return
+    }
+    setCouponCode(trimmed)
+  }
+
+  const handleRemoveCoupon = () => {
+    setCouponInput('')
+    setCouponCode(null)
+    setCouponPreview(null)
+    setCouponError(null)
+  }
 
   return (
     <main className="mx-auto min-h-[60vh] max-w-[1440px] px-8 pt-[clamp(40px,5vw,72px)] pb-[clamp(64px,7vw,96px)] max-[600px]:px-5">
@@ -118,6 +193,47 @@ export default function Cart() {
               ORDER SUMMARY
             </h2>
 
+            <form onSubmit={handleApplyCoupon} className="mb-4 flex gap-2">
+              <input
+                type="text"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                placeholder="COUPON CODE"
+                aria-label="Coupon code"
+                className="h-[42px] min-w-0 flex-1 rounded-full border-[1.5px] border-black/15 bg-white px-4 font-body text-[13px] font-semibold tracking-[0.04em] text-ink outline-none placeholder:text-muted focus:border-ink"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-[42px] cursor-pointer items-center justify-center rounded-full border-0 bg-ink px-5 font-body text-[13px] font-bold leading-none tracking-[0.04em] text-cream transition-colors duration-150 hover:bg-nb-red"
+              >
+                APPLY
+              </button>
+            </form>
+            {couponCode && (
+              <div className="mb-4 flex items-center justify-between gap-2 font-body text-[13px] leading-none">
+                <span className="text-muted">
+                  Applied: <strong className="font-semibold text-ink">{couponCode}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRemoveCoupon}
+                  className="cursor-pointer border-0 bg-transparent p-0 font-body text-[13px] font-semibold leading-none text-muted underline underline-offset-2 hover:text-nb-red"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+            {couponError && (
+              <p className="m-0 mb-4 font-body text-[12px] font-medium leading-[1.4] text-nb-red" role="alert">
+                {couponError}
+              </p>
+            )}
+            {!user && couponCode && !couponError && (
+              <p className="m-0 mb-4 font-body text-[12px] font-light leading-[1.4] text-muted">
+                Sign in to preview your coupon discount.
+              </p>
+            )}
+
             <div className="mb-5 flex flex-col gap-[14px]">
               <div className="flex justify-between gap-3 font-body text-[15px] font-normal leading-none text-muted">
                 <span>Subtotal ({items.reduce((s, i) => s + i.qty, 0)} items)</span>
@@ -125,8 +241,14 @@ export default function Cart() {
               </div>
               <div className="flex justify-between gap-3 font-body text-[15px] font-normal leading-none text-muted">
                 <span>Delivery</span>
-                <span>₹{delivery}</span>
+                <span>₹{delivery.toLocaleString('en-IN')}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between gap-3 font-body text-[15px] font-normal leading-none text-green-700">
+                  <span>Discount ({couponPreview?.code || couponCode})</span>
+                  <span>−₹{discount.toLocaleString('en-IN')}</span>
+                </div>
+              )}
               <div className="flex justify-between gap-3 border-t-[1.5px] border-black/12 pt-[14px] font-body text-[18px] font-bold leading-none text-ink">
                 <span>TOTAL</span>
                 <span>₹{total.toLocaleString('en-IN')}</span>

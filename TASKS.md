@@ -42,7 +42,7 @@
 | F-03 | Menu browsing page (live API sync) | ✅ Done | — | main | 2026-12-04 | 2026-12-17 | Wired to `/api/v1/menu/` + `/menu/config` (`T-13`..`T-16`) |
 | F-04 | Cart + Checkout flow (live API sync) | 🟡 In Progress | — | main | 2026-12-04 | — | Local demo UI only; needs `/api/v1/cart/` + `POST /orders/` (`T-01`..`T-05`, `T-17`..`T-20`, `T-25`..`T-29`) |
 | F-05 | Order tracking page (live status via WS) | ⬜ Todo | — | feat/order-ui | — | — | Broken into `T-30`..`T-34` |
-| F-06 | Profile + Addresses page | ⬜ Todo | — | feat/profile-ui | — | — | Broken into `T-21`..`T-24` |
+| F-06 | Profile + Addresses page | ✅ Done | — | main | 2026-12-19 | 2026-12-19 | `Profile.tsx` + `AddressForm.tsx` (`T-21`..`T-24`) |
 | F-07 | QR scan landing page (/qr-login) | ⬜ Todo | — | feat/qr-ui | — | — | Broken into `T-11` |
 
 ---
@@ -158,17 +158,17 @@ Both apps already proxy `/api`, `/ws`, and `/uploads` to the same FastAPI backen
 
 ### Phase 4 — Cart Sync (`Local ↔ /api/v1/cart/`) (`F-04` part 1)
 
-- [ ] **`T-17` Extend `CartItem` type** (`apps/frontend/src/context/CartContext.tsx`): Add `menuItemId?: string`, `cartItemId?: string`, `specialInstructions?: string | null` while keeping guest `localStorage`.
-- [ ] **`T-18` Sync `CartContext` with backend** (`apps/frontend/src/context/CartContext.tsx`): When `user` logs in, merge guest items (`menuItemId`) via `cartApi.add` and load `cartApi.get()`; when logged in, mutate via `cartApi.add`/`update`/`remove`/`clear`.
-- [ ] **`T-19` Dynamic delivery fee in `Cart.tsx`** (`apps/frontend/src/pages/Cart.tsx`): Replace `const delivery = 49` with `deliveryFee` from `menuApi.getConfig()`.
-- [ ] **`T-20` Coupon preview & carry-over in `Cart.tsx`** (`apps/frontend/src/pages/Cart.tsx`, `apps/frontend/src/context/CartContext.tsx`): Persist optional `couponCode` in `sessionStorage` / context and preview discount via `ordersApi.validateCoupon` when logged in.
+- [x] **`T-17` Extend `CartItem` type** (`apps/frontend/src/context/CartContext.tsx`): Add `menuItemId?: string`, `cartItemId?: string`, `specialInstructions?: string | null` while keeping guest `localStorage`.
+- [x] **`T-18` Sync `CartContext` with backend** (`apps/frontend/src/context/CartContext.tsx`): When `user` logs in, merge guest items (`menuItemId`) via `cartApi.add` and load `cartApi.get()`; when logged in, mutate via `cartApi.add`/`update`/`remove`/`clear`.
+- [x] **`T-19` Dynamic delivery fee in `Cart.tsx`** (`apps/frontend/src/pages/Cart.tsx`): Replace `const delivery = 49` with `deliveryFee` from `menuApi.getConfig()`.
+- [x] **`T-20` Coupon preview & carry-over in `Cart.tsx`** (`apps/frontend/src/pages/Cart.tsx`, `apps/frontend/src/context/CartContext.tsx`): Persist optional `couponCode` in `sessionStorage` / context and preview discount via `ordersApi.validateCoupon` when logged in.
 
 ### Phase 5 — Customer Profile & Saved Addresses (`F-06`)
 
-- [ ] **`T-21` Create `/profile` page shell** (`apps/frontend/src/pages/Profile.tsx`, `apps/frontend/src/main.tsx`): Auth gate, display phone, edit name (`PUT /api/v1/profile/`), logout button, register `/profile` route.
-- [ ] **`T-22` Create `AddressForm` component** (`apps/frontend/src/components/AddressForm.tsx`): Form matching `AddressCreate` (`label`, `address_line1`, `address_line2`, `city`, `state`, `pincode`, `landmark`, `is_default`).
-- [ ] **`T-23` Add Saved Addresses CRUD to `Profile.tsx`** (`apps/frontend/src/pages/Profile.tsx`): List (`GET /profile/addresses`), create (`POST`), edit/set default (`PUT`), delete (`DELETE`).
-- [ ] **`T-24` Add Customer QR Code card** (`apps/frontend/src/pages/Profile.tsx`): Fetch `/api/v1/qr/generate` with Bearer token as Blob and display PNG.
+- [x] **`T-21` Create `/profile` page shell** (`apps/frontend/src/pages/Profile.tsx`, `apps/frontend/src/main.tsx`): Auth gate, display phone, edit name (`PUT /api/v1/profile/`), logout button, register `/profile` route.
+- [x] **`T-22` Create `AddressForm` component** (`apps/frontend/src/components/AddressForm.tsx`): Form matching `AddressCreate` (`label`, `address_line1`, `address_line2`, `city`, `state`, `pincode`, `landmark`, `is_default`).
+- [x] **`T-23` Add Saved Addresses CRUD to `Profile.tsx`** (`apps/frontend/src/pages/Profile.tsx`): List (`GET /profile/addresses`), create (`POST`), edit/set default (`PUT`), delete (`DELETE`).
+- [x] **`T-24` Add Customer QR Code card** (`apps/frontend/src/pages/Profile.tsx`): Fetch `/api/v1/qr/generate` with Bearer token as Blob and display PNG.
 
 ### Phase 6 — Real Checkout Wiring (`F-04` part 2)
 

@@ -200,7 +200,7 @@ export function ProductCard({
           />
         ) : (
           <div className="grid aspect-[1.3] w-[72%] place-items-center rounded-full bg-white/[0.38] font-body text-[12px] font-normal transition-transform duration-300 group-hover:scale-[1.03]">
-            ADD IMAGE
+            FRESHLY MADE
           </div>
         )}
       </div>

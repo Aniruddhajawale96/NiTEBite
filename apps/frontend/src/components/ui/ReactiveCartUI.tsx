@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useCart } from '../../context/CartContext'
 import { type FlattenedMenuItem, toPriceInt, toSlug } from '../../data/menu'
+import { formatINR } from '../../lib/api'
 
 export interface CartableItem {
+  id?: string
   slug?: string
   name: string
   price: string | number
@@ -12,6 +14,7 @@ export interface CartableItem {
   categoryLabel?: string
   spicy?: boolean
   bestseller?: boolean
+  is_veg?: boolean
   description?: string
 }
 
@@ -40,6 +43,7 @@ export function AddToCartControl({ item, className = '', size = 'md' }: AddToCar
       price: typeof item.price === 'number' ? item.price : toPriceInt(item.price),
       image: item.image || item.img || null,
       badge: item.badge || null,
+      menuItemId: item.id,
     })
     setJustAdded(true)
     setTimeout(() => setJustAdded(false), 900)
@@ -133,6 +137,7 @@ export function ProductModal({ item, onClose }: ProductModalProps) {
 
   if (!item) return null
 
+  const isVeg = 'is_veg' in item ? item.is_veg : undefined
   const slug = item.slug || toSlug(item.name)
   const qty = items.find((i) => i.id === slug)?.qty || 0
 
@@ -186,9 +191,18 @@ export function ProductModal({ item, onClose }: ProductModalProps) {
                   {item.categoryLabel}
                 </span>
               )}
+              {isVeg !== undefined && (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-body text-[11px] font-bold tracking-[0.06em] uppercase ${
+                    isVeg ? 'bg-green-600/10 text-green-700' : 'bg-nb-red/10 text-nb-red'
+                  }`}
+                >
+                  {isVeg ? 'VEG' : 'NON-VEG'}
+                </span>
+              )}
               {item.spicy && (
                 <span className="rounded-full bg-nb-red/10 px-2.5 py-0.5 font-body text-[11px] font-bold tracking-[0.06em] text-nb-red uppercase">
-                  🌶 SPICY
+                  SPICY
                 </span>
               )}
               {item.bestseller && (
@@ -206,7 +220,7 @@ export function ProductModal({ item, onClose }: ProductModalProps) {
             </h2>
 
             <p className="mt-2 mb-0 font-body text-[24px] font-bold leading-none text-nb-red">
-              {item.price}
+              {typeof item.price === 'number' ? formatINR(item.price) : item.price}
             </p>
 
             <p className="mt-4 mb-0 font-body text-[16px] font-light leading-[1.55] text-muted">

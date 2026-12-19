@@ -6,6 +6,7 @@ export interface CartItemInput {
   price: number
   image: string | null
   badge: string | null
+  menuItemId?: string
 }
 
 export interface CartItem extends CartItemInput {

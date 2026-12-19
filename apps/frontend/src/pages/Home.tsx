@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { BESTSELLERS, type FlattenedMenuItem } from '../data/menu'
+import { BESTSELLERS, toPriceInt } from '../data/menu'
+import { formatINR } from '../lib/api'
+import { useMenu } from '../hooks/useMenu'
 import { ProductCard } from '../components/ui/ReferenceComponents'
-import { AddToCartControl, ProductModal } from '../components/ui/ReactiveCartUI'
+import { AddToCartControl, ProductModal, type CartableItem } from '../components/ui/ReactiveCartUI'
 
 function useInView(threshold = 0.15): [React.RefObject<HTMLDivElement>, boolean] {
   const ref = useRef<HTMLDivElement>(null)
@@ -676,8 +678,28 @@ function ReceiptStory() {
   )
 }
 
-function Bestsellers({ onInspect }: { onInspect: (item: FlattenedMenuItem) => void }) {
+const FALLBACK_BESTSELLERS: CartableItem[] = BESTSELLERS.map((item) => ({
+  slug: item.slug,
+  name: item.name,
+  price: toPriceInt(item.price),
+  image: item.image,
+  badge: item.badge,
+  bestseller: true,
+  spicy: item.spicy,
+  description: item.description,
+  categoryLabel: item.categoryLabel,
+}))
+
+function displayPrice(price: string | number): string {
+  return typeof price === 'number' ? formatINR(price) : price
+}
+
+function Bestsellers({ onInspect }: { onInspect: (item: CartableItem) => void }) {
   const [sectionRef, visible] = useInView(0.12)
+  const { categories, loading, error } = useMenu()
+  const bestsellers: CartableItem[] = error
+    ? FALLBACK_BESTSELLERS
+    : categories.flatMap((cat) => cat.items).filter((item) => item.bestseller)
 
   return (
     <section
@@ -706,30 +728,48 @@ function Bestsellers({ onInspect }: { onInspect: (item: FlattenedMenuItem) => vo
           </svg>
         </a>
       </div>
-      <div className="grid grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[760px]:gap-[10px] max-[480px]:gap-2">
-        {BESTSELLERS.map((item, idx) => (
-          <div
-            key={item.slug}
-            style={{ transitionDelay: `${idx * 70}ms` }}
-            className={`flex flex-col transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
-              visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-            }`}
-          >
-            <ProductCard
-              name={item.name.toUpperCase()}
-              price={item.price}
-              image={item.image}
-              badge={item.badge || 'FAVORITE'}
-              onClick={() => onInspect(item)}
-              className="flex-1"
+      {loading && !error && bestsellers.length === 0 ? (
+        <div
+          className="grid grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[760px]:gap-[10px] max-[480px]:gap-2"
+          aria-hidden="true"
+        >
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-[320px] animate-pulse rounded-[14px] bg-card" />
+          ))}
+        </div>
+      ) : bestsellers.length === 0 ? (
+        <p className="m-0 font-body text-[16px] text-muted">
+          No bestsellers right now.{' '}
+          <a href="/menu" className="font-semibold text-nb-red underline underline-offset-4">
+            Browse the full menu
+          </a>
+        </p>
+      ) : (
+        <div className="grid grid-cols-4 gap-4 max-[1000px]:grid-cols-2 max-[760px]:gap-[10px] max-[480px]:gap-2">
+          {bestsellers.map((item, idx) => (
+            <div
+              key={item.id || item.slug || `${item.name}-${idx}`}
+              style={{ transitionDelay: `${idx * 70}ms` }}
+              className={`flex flex-col transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+                visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+              }`}
             >
-              <div className="mt-4">
-                <AddToCartControl item={item} />
-              </div>
-            </ProductCard>
-          </div>
-        ))}
-      </div>
+              <ProductCard
+                name={item.name.toUpperCase()}
+                price={displayPrice(item.price)}
+                image={item.image || item.img || null}
+                badge={item.badge || 'FAVORITE'}
+                onClick={() => onInspect(item)}
+                className="flex-1"
+              >
+                <div className="mt-4">
+                  <AddToCartControl item={item} />
+                </div>
+              </ProductCard>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -772,7 +812,7 @@ function PageTiles() {
 }
 
 export default function Home() {
-  const [inspectedItem, setInspectedItem] = useState<FlattenedMenuItem | null>(null)
+  const [inspectedItem, setInspectedItem] = useState<CartableItem | null>(null)
 
   return (
     <>
